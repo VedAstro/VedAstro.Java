@@ -15,13 +15,15 @@ import org.vedastro.calculate.Calculators;
  * <pre>{@code
  * VedAstroClient client = VedAstroClient.builder()
  *         .apiKey(System.getenv("VEDASTRO_API_KEY"))   // omit or leave blank for the free tier
- *         .timeout(Duration.ofSeconds(30))
  *         .defaultAyanamsa(Ayanamsa.LAHIRI)
  *         .build();
  *
  * Time birth = Time.of("14:30 25/10/1992 +05:30", GeoLocation.of("Mumbai", 72.8777, 19.0760));
  * Object result = client.calculate().planetRasiD1Sign(PlanetName.SUN, birth);
  * }</pre>
+ *
+ * <p>No request deadline is applied unless {@link Builder#timeout} sets one: a calculation can take
+ * milliseconds or minutes, so the caller decides what is acceptable.
  *
  * <ul>
  *   <li>Every calculator blocks the calling thread. On a server, give each request its own
