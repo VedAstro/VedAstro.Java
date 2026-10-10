@@ -38,9 +38,6 @@ public final class VedAstroClient {
     /** The public calculator service. */
     public static final String DEFAULT_BASE_URL = "https://vedastro.zaishi.net/api/Calculate";
 
-    /** The default per-request timeout. */
-    public static final Duration DEFAULT_TIMEOUT = Duration.ofSeconds(120);
-
     /** Prints the familiar one-line banner once per JVM, matching the other SDKs. */
     private static final java.util.concurrent.atomic.AtomicBoolean BANNER_PRINTED =
             new java.util.concurrent.atomic.AtomicBoolean(false);
@@ -58,8 +55,10 @@ public final class VedAstroClient {
         this.baseUrl = stripTrailingSlash(builder.baseUrl);
         this.timeout = builder.timeout;
         this.defaultAyanamsa = builder.defaultAyanamsa;
+        // No deadline by default: see Builder#timeout. The cast disambiguates the Duration and
+        // HttpClient overloads of the HttpTransport constructor.
         this.transport = builder.transport != null ? builder.transport
-                : new HttpTransport(Duration.ofSeconds(30), builder.timeout);
+                : new HttpTransport((Duration) null, builder.timeout);
         this.calculators = new Calculators(this);
         if (!builder.silent && BANNER_PRINTED.compareAndSet(false, true)) {
             System.out.println("VedAstro : Easy To Use Advanced Astrology API");
@@ -234,7 +233,7 @@ public final class VedAstroClient {
     public static final class Builder {
         private String apiKey = "";
         private String baseUrl = DEFAULT_BASE_URL;
-        private Duration timeout = DEFAULT_TIMEOUT;
+        private Duration timeout;
         private Transport transport;
         private Ayanamsa defaultAyanamsa;
         private boolean silent;
@@ -261,8 +260,13 @@ public final class VedAstroClient {
         }
 
         /**
-         * Sets the per-request timeout, including reading the response body. Defaults to
-         * {@value #DEFAULT_TIMEOUT_LABEL} seconds.
+         * Sets a deadline for the whole request, including reading the response body.
+         *
+         * <p><strong>No deadline is applied by default</strong>, and that is deliberate: a
+         * VedAstro calculation can take milliseconds or minutes, and this library cannot know
+         * what is acceptable for your workload. A built-in deadline would be brittle logic that
+         * can truncate a valid answer. Set one only when your own code has decided a request has
+         * run too long - for example because a web request or a job has its own budget.
          */
         public Builder timeout(Duration timeout) {
             if (timeout == null || timeout.isZero() || timeout.isNegative()) {
@@ -304,7 +308,5 @@ public final class VedAstroClient {
         public VedAstroClient build() {
             return new VedAstroClient(this);
         }
-
-        private static final String DEFAULT_TIMEOUT_LABEL = String.valueOf(DEFAULT_TIMEOUT.toSeconds());
     }
 }

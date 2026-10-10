@@ -55,9 +55,12 @@ returns a bare `String`.
 (`GeoLocation.of(name, longitude, latitude)`), and the rate limit. `ApiException.getMessage()`
 carries the API's own explanation.
 
-**How do I cancel a request?** Set a short `timeout(...)` on the client, or interrupt the calling
-thread. An interruption restores the interrupt flag and raises a `VedAstroException`. To stop a
-long batch, check `Thread.currentThread().isInterrupted()` between calls.
+**How do I cancel a request?** Interrupt the calling thread — the flag is restored and a
+`VedAstroException` is raised — or set a `timeout(...)` on the client if your own budget demands a
+deadline. There is **no timeout by default**: a calculation can take milliseconds or minutes, and
+the library cannot know what is acceptable for your workload, so a built-in deadline would only
+ever truncate a valid answer. To stop a long batch, check
+`Thread.currentThread().isInterrupted()` between calls.
 
 **Can two requests use different ayanamsas at once?** Yes. `client.withAyanamsa(...)` scopes the
 choice to the calling thread for the duration of the lambda and restores the previous value

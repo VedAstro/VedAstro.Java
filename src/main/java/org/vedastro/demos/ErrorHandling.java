@@ -23,11 +23,12 @@ public final class ErrorHandling {
     }
 
     public static void main(String[] args) {
-        // A fully configured client: longer timeout, an explicit default ayanamsa, and the
-        // key read from the environment rather than hard-coded.
+        // A configured client: an explicit default ayanamsa, and the key read from the environment
+        // rather than hard-coded. No timeout is set, because the library applies none by default -
+        // a calculation can legitimately take minutes, so only the caller can judge a deadline.
+        // If your request or job has its own budget, add .timeout(Duration.ofSeconds(...)).
         VedAstroClient client = VedAstroClient.builder()
                 .apiKey(System.getenv().getOrDefault("VEDASTRO_API_KEY", "FreeAPIUser"))
-                .timeout(Duration.ofSeconds(30))
                 .defaultAyanamsa(org.vedastro.calculate.Ayanamsa.LAHIRI)
                 .build();
 

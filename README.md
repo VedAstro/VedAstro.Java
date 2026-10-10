@@ -544,7 +544,6 @@ Read your key from the environment at start-up:
 ```java
 VedAstroClient client = VedAstroClient.builder()
         .apiKey(System.getenv("VEDASTRO_API_KEY"))
-        .timeout(Duration.ofSeconds(30))
         .defaultAyanamsa(Ayanamsa.LAHIRI)
         .build();
 ```
@@ -555,14 +554,35 @@ JARs are trivially unpacked.
 | Builder method | Effect |
 |----------------|--------|
 | `apiKey(String)` | Your key, or blank for the free tier |
-| `timeout(Duration)` | Per-request deadline including the body (default 120s) |
 | `defaultAyanamsa(Ayanamsa)` | Ayanamsa sent with this client's requests |
 | `baseUrl(String)` | Point at a different Calculate service or a test server |
 | `transport(Transport)` | Supply your own HTTP transport, e.g. for tests or a proxy |
+| `timeout(Duration)` | Optional request deadline; **none is applied by default** (see below) |
 | `silent(boolean)` | Suppress the one-line start-up banner |
 
 Invalid configuration is rejected as soon as it is set, so a bad value fails at start-up rather
 than on a live request.
+
+### ⏳ There is no request timeout by default
+
+Deliberately. A VedAstro calculation can take milliseconds or minutes depending on the endpoint and
+the load on the service, and a client library has no way to know what is acceptable for your
+workload. A built-in deadline would be exactly the kind of brittle logic that silently truncates a
+valid answer, so **the library applies none** — neither a request deadline nor a connect deadline.
+If a call is still running, it is still working.
+
+When you do want a deadline — usually because your own request or job budget demands one — set it
+explicitly:
+
+```java
+VedAstroClient client = VedAstroClient.builder()
+        .apiKey(System.getenv("VEDASTRO_API_KEY"))
+        .timeout(Duration.ofSeconds(30))   // only because *you* decided 30s is too long
+        .build();
+```
+
+To bound only the connection attempt, pass a transport instead:
+`new HttpTransport(Duration.ofSeconds(10), null)` — a `null` deadline for the request itself.
 
 ---
 
@@ -578,7 +598,6 @@ class VedAstroConfig {
     VedAstroClient vedAstroClient() {
         return VedAstroClient.builder()
                 .apiKey(System.getenv("VEDASTRO_API_KEY"))
-                .timeout(Duration.ofSeconds(30))
                 .build();
     }
 }
@@ -598,7 +617,9 @@ String sunSign(@RequestParam String when, @RequestParam double lat, @RequestPara
 Good practice on a server:
 
 - **One client per application.** Do not build one per request; you would lose connection reuse.
-- **Size the timeout below your own request timeout** so the SDK fails first with a clear error.
+- **Do not set a timeout unless you mean it.** The library applies none, so a slow calculation
+  completes; a fixed deadline would only ever truncate a valid answer. If your servlet container or
+  job runner has its own budget, set one deliberately with `.timeout(...)`.
 - **Cache by chart input.** The same birth details recur, and a cache hit costs nothing.
 - **Do not retry blindly.** Only idempotent reads are safe to retry, and only on transport errors.
 - **Never log the key.** The SDK already redacts it from every message it raises.

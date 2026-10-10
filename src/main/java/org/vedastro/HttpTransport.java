@@ -13,6 +13,11 @@ import java.time.Duration;
  * <p>No third-party HTTP library is required. The underlying client pools connections, so
  * create one transport per {@link VedAstroClient} and reuse it - do not build a new one per
  * request.
+ *
+ * <p><strong>No deadline is applied unless you supply one.</strong> A VedAstro calculation can
+ * take milliseconds or minutes, and a client library cannot know what is acceptable for the
+ * caller's workload, so imposing a default would be brittle logic that can truncate a valid
+ * answer. Pass a timeout only when your own code has decided a request has run too long.
  */
 public final class HttpTransport implements Transport {
 
@@ -20,11 +25,27 @@ public final class HttpTransport implements Transport {
     private final HttpClient httpClient;
     private final Duration requestTimeout;
 
+    /**
+     * Builds a transport with no connection or request deadline.
+     *
+     * <p>Both are left to the operating system and to {@link HttpClient}'s own defaults, so a
+     * slow but healthy connection is never cut short.
+     */
+    public HttpTransport() {
+        // Casts disambiguate the overloads: a bare null matches both Duration and HttpClient.
+        this((Duration) null, (Duration) null);
+    }
+
+    /**
+     * @param connectTimeout Deadlines for establishing the connection, or {@code null} for none.
+     * @param requestTimeout Deadline for the whole request, or {@code null} for none.
+     */
     public HttpTransport(Duration connectTimeout, Duration requestTimeout) {
-        this.httpClient = HttpClient.newBuilder()
-                .connectTimeout(connectTimeout)
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .build();
+        var builder = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL);
+        if (connectTimeout != null) {
+            builder.connectTimeout(connectTimeout);
+        }
+        this.httpClient = builder.build();
         this.requestTimeout = requestTimeout;
     }
 
@@ -37,14 +58,23 @@ public final class HttpTransport implements Transport {
         this.requestTimeout = requestTimeout;
     }
 
+    /** The request deadline in use, or {@code null} when the transport applies none. */
+    public Duration requestTimeout() {
+        return requestTimeout;
+    }
+
     @Override
     public Response post(String url, String body) throws InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
-                .timeout(requestTimeout)
+        var builder = HttpRequest.newBuilder(URI.create(url))
                 .header("Content-Type", "application/json")
                 .header("Accept", "application/json, image/svg+xml")
-                .POST(HttpRequest.BodyPublishers.ofString(body))
-                .build();
+                .POST(HttpRequest.BodyPublishers.ofString(body));
+
+        if (requestTimeout != null) {
+            builder.timeout(requestTimeout);
+        }
+
+        HttpRequest request = builder.build();
         HttpResponse<String> response;
         try {
             response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());

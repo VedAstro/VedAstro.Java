@@ -320,4 +320,21 @@ class VedAstroClientTest {
         client.calculate().planetRasiD1Sign(PlanetName.SUN, birth());
         assertEquals("https://example.test/api/PlanetRasiD1Sign", transport.urls.get(0));
     }
+
+    @Test
+    @DisplayName("applies no deadline by default, and honours one when the caller sets it")
+    void appliesNoDeadlineByDefault() throws Exception {
+        // A calculation can take milliseconds or minutes, so the library must not guess.
+        var transportField = VedAstroClient.class.getDeclaredField("transport");
+        transportField.setAccessible(true);
+
+        var defaultTransport = (HttpTransport) transportField.get(
+                VedAstroClient.builder().silent(true).build());
+        assertNull(defaultTransport.requestTimeout(), "no request deadline by default");
+
+        var limitedTransport = (HttpTransport) transportField.get(
+                VedAstroClient.builder().silent(true).timeout(java.time.Duration.ofSeconds(42)).build());
+        assertEquals(java.time.Duration.ofSeconds(42), limitedTransport.requestTimeout(),
+                "an explicit timeout reaches the transport");
+    }
 }
