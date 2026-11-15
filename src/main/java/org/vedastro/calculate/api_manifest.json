@@ -1,5 +1,5 @@
 {
-  "methodCount": 684,
+  "methodCount": 677,
   "methods": [
     {
       "name": "AkshavedamshaSignAtLongitude",
@@ -1185,6 +1185,48 @@
       ]
     },
     {
+      "name": "Astrocartography",
+      "signature": "Astrocartography(TimebirthTime,List\u003CGeoLocation\u003Elocations,List\u003Cstring\u003Eplanets,stringzodiac,stringsiderealAyanamsa)",
+      "returnType": "Newtonsoft.Json.Linq.JObject",
+      "parameters": [
+        {
+          "name": "birthTime",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "locations",
+          "type": "System.Collections.Generic.List\u00601[[VedAstro.Library.GeoLocation, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null]]",
+          "javaType": "List\u003Corg.vedastro.GeoLocation\u003E",
+          "optional": true,
+          "defaultValue": null
+        },
+        {
+          "name": "planets",
+          "type": "System.Collections.Generic.List\u00601[[System.String, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
+          "javaType": "List\u003CString\u003E",
+          "optional": true,
+          "defaultValue": null
+        },
+        {
+          "name": "zodiac",
+          "type": "System.String",
+          "javaType": "String",
+          "optional": true,
+          "defaultValue": "Tropical"
+        },
+        {
+          "name": "siderealAyanamsa",
+          "type": "System.String",
+          "javaType": "String",
+          "optional": true,
+          "defaultValue": "FAGAN_BRADLEY"
+        }
+      ]
+    },
+    {
       "name": "AyanamsaDegree",
       "signature": "AyanamsaDegree(Timetime)",
       "returnType": "VedAstro.Library.Angle",
@@ -1552,55 +1594,6 @@
       "name": "CalculateEarthquakeRiskScore",
       "signature": "CalculateEarthquakeRiskScore(Timetime)",
       "returnType": "System.Int32",
-      "parameters": [
-        {
-          "name": "time",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        }
-      ]
-    },
-    {
-      "name": "CalculateShoolaDasa",
-      "signature": "CalculateShoolaDasa(Timetime,intstartingHouse,ZodiacNameresolvedStartSign,ShoolaAntardasaModeantardasaMode)",
-      "returnType": "VedAstro.Library.Calculate\u002BShoolaChakraResult",
-      "parameters": [
-        {
-          "name": "time",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        },
-        {
-          "name": "startingHouse",
-          "type": "System.Int32",
-          "javaType": "int",
-          "optional": true,
-          "defaultValue": 1
-        },
-        {
-          "name": "resolvedStartSign",
-          "type": "System.Nullable\u00601[[VedAstro.Library.ZodiacName, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null]]",
-          "javaType": "ZodiacName",
-          "optional": true,
-          "defaultValue": null
-        },
-        {
-          "name": "antardasaMode",
-          "type": "VedAstro.Library.Calculate\u002BShoolaAntardasaMode",
-          "javaType": "ShoolaAntardasaMode",
-          "optional": true,
-          "defaultValue": "DasaSign"
-        }
-      ]
-    },
-    {
-      "name": "CalculateSudarsanaChakraDasa",
-      "signature": "CalculateSudarsanaChakraDasa(Timetime)",
-      "returnType": "VedAstro.Library.Calculate\u002BSudarsanaChakraResult",
       "parameters": [
         {
           "name": "time",
@@ -2396,93 +2389,9 @@
       ]
     },
     {
-      "name": "DasaAtRange",
-      "signature": "DasaAtRange(TimebirthTime,TimestartTime,TimeendTime,intlevels,intprecisionHours)",
-      "returnType": "Newtonsoft.Json.Linq.JObject",
-      "parameters": [
-        {
-          "name": "birthTime",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        },
-        {
-          "name": "startTime",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        },
-        {
-          "name": "endTime",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        },
-        {
-          "name": "levels",
-          "type": "System.Int32",
-          "javaType": "int",
-          "optional": true,
-          "defaultValue": 3
-        },
-        {
-          "name": "precisionHours",
-          "type": "System.Int32",
-          "javaType": "int",
-          "optional": true,
-          "defaultValue": 100
-        }
-      ]
-    },
-    {
-      "name": "DasaAtRangeString",
-      "signature": "DasaAtRangeString(TimebirthTime,TimestartTime,TimeendTime,intlevels,intprecisionHours)",
-      "returnType": "System.String",
-      "parameters": [
-        {
-          "name": "birthTime",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        },
-        {
-          "name": "startTime",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        },
-        {
-          "name": "endTime",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        },
-        {
-          "name": "levels",
-          "type": "System.Int32",
-          "javaType": "int",
-          "optional": true,
-          "defaultValue": 3
-        },
-        {
-          "name": "precisionHours",
-          "type": "System.Int32",
-          "javaType": "int",
-          "optional": true,
-          "defaultValue": 100
-        }
-      ]
-    },
-    {
       "name": "DasaAtTime",
-      "signature": "DasaAtTime(TimebirthTime,TimecheckTime,intlevels)",
-      "returnType": "Newtonsoft.Json.Linq.JObject",
+      "signature": "DasaAtTime(TimebirthTime,Timeat,DasaSystemsystem,intdepth,DasaOptionsoptions)",
+      "returnType": "VedAstro.Library.DasaSnapshot",
       "parameters": [
         {
           "name": "birthTime",
@@ -2492,25 +2401,60 @@
           "defaultValue": null
         },
         {
-          "name": "checkTime",
+          "name": "at",
           "type": "VedAstro.Library.Time",
           "javaType": "org.vedastro.Time",
           "optional": false,
           "defaultValue": null
         },
         {
-          "name": "levels",
+          "name": "system",
+          "type": "VedAstro.Library.DasaSystem",
+          "javaType": "DasaSystem",
+          "optional": true,
+          "defaultValue": "Vimshottari"
+        },
+        {
+          "name": "depth",
           "type": "System.Int32",
           "javaType": "int",
           "optional": true,
           "defaultValue": 3
+        },
+        {
+          "name": "options",
+          "type": "VedAstro.Library.DasaOptions",
+          "javaType": "Object",
+          "optional": true,
+          "defaultValue": null
+        }
+      ]
+    },
+    {
+      "name": "DasaChartReading",
+      "signature": "DasaChartReading(TimebirthTime,TimeatDate)",
+      "returnType": "System.Double",
+      "parameters": [
+        {
+          "name": "birthTime",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "atDate",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
         }
       ]
     },
     {
       "name": "DasaForLife",
-      "signature": "DasaForLife(TimebirthTime,intlevels,intprecisionHours,intscanYears)",
-      "returnType": "Newtonsoft.Json.Linq.JObject",
+      "signature": "DasaForLife(TimebirthTime,DasaSystemsystem,intdepth,DasaOptionsoptions)",
+      "returnType": "VedAstro.Library.DasaSchedule",
       "parameters": [
         {
           "name": "birthTime",
@@ -2520,114 +2464,37 @@
           "defaultValue": null
         },
         {
-          "name": "levels",
+          "name": "system",
+          "type": "VedAstro.Library.DasaSystem",
+          "javaType": "DasaSystem",
+          "optional": true,
+          "defaultValue": "Vimshottari"
+        },
+        {
+          "name": "depth",
           "type": "System.Int32",
           "javaType": "int",
           "optional": true,
           "defaultValue": 3
         },
         {
-          "name": "precisionHours",
-          "type": "System.Int32",
-          "javaType": "int",
+          "name": "options",
+          "type": "VedAstro.Library.DasaOptions",
+          "javaType": "Object",
           "optional": true,
-          "defaultValue": 24
-        },
-        {
-          "name": "scanYears",
-          "type": "System.Int32",
-          "javaType": "int",
-          "optional": true,
-          "defaultValue": 100
+          "defaultValue": null
         }
       ]
     },
     {
-      "name": "DasaForLifeString",
-      "signature": "DasaForLifeString(TimebirthTime,intlevels,intprecisionHours,intscanYears)",
-      "returnType": "System.String",
+      "name": "DasaSystems",
+      "signature": "DasaSystems(TimebirthTime)",
+      "returnType": "VedAstro.Library.DasaSystemCatalog",
       "parameters": [
         {
           "name": "birthTime",
           "type": "VedAstro.Library.Time",
           "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        },
-        {
-          "name": "levels",
-          "type": "System.Int32",
-          "javaType": "int",
-          "optional": true,
-          "defaultValue": 3
-        },
-        {
-          "name": "precisionHours",
-          "type": "System.Int32",
-          "javaType": "int",
-          "optional": true,
-          "defaultValue": 24
-        },
-        {
-          "name": "scanYears",
-          "type": "System.Int32",
-          "javaType": "int",
-          "optional": true,
-          "defaultValue": 100
-        }
-      ]
-    },
-    {
-      "name": "DasaForNow",
-      "signature": "DasaForNow(TimebirthTime,intlevels)",
-      "returnType": "Newtonsoft.Json.Linq.JObject",
-      "parameters": [
-        {
-          "name": "birthTime",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        },
-        {
-          "name": "levels",
-          "type": "System.Int32",
-          "javaType": "int",
-          "optional": true,
-          "defaultValue": 3
-        }
-      ]
-    },
-    {
-      "name": "DasaPeriodAshtakavargaStrength",
-      "signature": "DasaPeriodAshtakavargaStrength(PlanetNamedasaPlanet,TimebirthTime)",
-      "returnType": "System.Double",
-      "parameters": [
-        {
-          "name": "dasaPlanet",
-          "type": "VedAstro.Library.PlanetName",
-          "javaType": "PlanetName",
-          "optional": false,
-          "defaultValue": null
-        },
-        {
-          "name": "birthTime",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        }
-      ]
-    },
-    {
-      "name": "DasaYearLengthInDays",
-      "signature": "DasaYearLengthInDays(JHoraDasaYearDefinitionyearDefinition)",
-      "returnType": "System.Double",
-      "parameters": [
-        {
-          "name": "yearDefinition",
-          "type": "VedAstro.Library.Calculate\u002BJHoraDasaYearDefinition",
-          "javaType": "JHoraDasaYearDefinition",
           "optional": false,
           "defaultValue": null
         }
@@ -3285,6 +3152,41 @@
       ]
     },
     {
+      "name": "FindBirthTimeByLifeEvents",
+      "signature": "FindBirthTimeByLifeEvents(TimebirthDateReference,List\u003CLifeEventInput\u003ElifeEvents,BirthDatePrecisionprecision,BirthTimeSearchOptionsoptions)",
+      "returnType": "VedAstro.Library.BirthTimePredictionResult",
+      "parameters": [
+        {
+          "name": "birthDateReference",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "lifeEvents",
+          "type": "System.Collections.Generic.List\u00601[[VedAstro.Library.LifeEventInput, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null]]",
+          "javaType": "List\u003CObject\u003E",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "precision",
+          "type": "VedAstro.Library.BirthDatePrecision",
+          "javaType": "BirthDatePrecision",
+          "optional": true,
+          "defaultValue": "Day"
+        },
+        {
+          "name": "options",
+          "type": "VedAstro.Library.BirthTimeSearchOptions",
+          "javaType": "Object",
+          "optional": true,
+          "defaultValue": null
+        }
+      ]
+    },
+    {
       "name": "FindBirthTimeByMachineLearning",
       "signature": "FindBirthTimeByMachineLearning(TimepossibleBirthTime,stringbodyHeight,stringbodyShape,stringhair,stringlips,stringnose,stringcomplexion,stringfaceShape,stringconstitution,stringpersonality,doubleprecisionHours,BirthTimeModelTypemodelType)",
       "returnType": "VedAstro.Library.TimeRange",
@@ -3690,27 +3592,6 @@
       "parameters": []
     },
     {
-      "name": "GetCharaDasaAtTime",
-      "signature": "GetCharaDasaAtTime(TimebirthTime,TimecheckTime)",
-      "returnType": "VedAstro.Library.Calculate\u002BDashaPeriod",
-      "parameters": [
-        {
-          "name": "birthTime",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        },
-        {
-          "name": "checkTime",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        }
-      ]
-    },
-    {
       "name": "GetConstellationTransitStartTime",
       "signature": "GetConstellationTransitStartTime(TimestartTime,TimeendTime,PlanetNameplanetName)",
       "returnType": "System.Collections.Generic.List\u00601[[System.Tuple\u00603[[VedAstro.Library.Time, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null],[VedAstro.Library.ConstellationName, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null],[VedAstro.Library.ZodiacSign, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
@@ -3733,20 +3614,6 @@
           "name": "planetName",
           "type": "VedAstro.Library.PlanetName",
           "javaType": "PlanetName",
-          "optional": false,
-          "defaultValue": null
-        }
-      ]
-    },
-    {
-      "name": "GetDasaInfoForAscendant",
-      "signature": "GetDasaInfoForAscendant(ZodiacNameascendantName)",
-      "returnType": "VedAstro.Library.AscendantDasaInfo",
-      "parameters": [
-        {
-          "name": "ascendantName",
-          "type": "VedAstro.Library.ZodiacName",
-          "javaType": "ZodiacName",
           "optional": false,
           "defaultValue": null
         }
@@ -3922,20 +3789,6 @@
           "name": "divisionalChart",
           "type": "System.String",
           "javaType": "String",
-          "optional": false,
-          "defaultValue": null
-        }
-      ]
-    },
-    {
-      "name": "GetSignLord",
-      "signature": "GetSignLord(ZodiacNamesign)",
-      "returnType": "VedAstro.Library.PlanetName",
-      "parameters": [
-        {
-          "name": "sign",
-          "type": "VedAstro.Library.ZodiacName",
-          "javaType": "ZodiacName",
           "optional": false,
           "defaultValue": null
         }
@@ -5560,6 +5413,27 @@
           "name": "time",
           "type": "VedAstro.Library.Time",
           "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        }
+      ]
+    },
+    {
+      "name": "IsGocharaFavourable",
+      "signature": "IsGocharaFavourable(PlanetNameplanet,inthouseFromMoon)",
+      "returnType": "System.Boolean",
+      "parameters": [
+        {
+          "name": "planet",
+          "type": "VedAstro.Library.PlanetName",
+          "javaType": "PlanetName",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "houseFromMoon",
+          "type": "System.Int32",
+          "javaType": "int",
           "optional": false,
           "defaultValue": null
         }
@@ -7904,34 +7778,6 @@
       ]
     },
     {
-      "name": "KalachakraChart",
-      "signature": "KalachakraChart(Timetime)",
-      "returnType": "System.Object",
-      "parameters": [
-        {
-          "name": "time",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        }
-      ]
-    },
-    {
-      "name": "KalachakraDasa",
-      "signature": "KalachakraDasa(Timetime)",
-      "returnType": "System.Collections.Generic.List\u00601[[System.Object, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
-      "parameters": [
-        {
-          "name": "time",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        }
-      ]
-    },
-    {
       "name": "Karana",
       "signature": "Karana(Timetime)",
       "returnType": "VedAstro.Library.Karana",
@@ -8590,48 +8436,6 @@
       ]
     },
     {
-      "name": "MoolaDasa",
-      "signature": "MoolaDasa(Timetime,booluseLagna,booluseMoon,booluseSun,boolnoCorrectionInMoolatrikona)",
-      "returnType": "VedAstro.Library.Calculate\u002BMoolaDasaResult",
-      "parameters": [
-        {
-          "name": "time",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        },
-        {
-          "name": "useLagna",
-          "type": "System.Boolean",
-          "javaType": "boolean",
-          "optional": true,
-          "defaultValue": true
-        },
-        {
-          "name": "useMoon",
-          "type": "System.Boolean",
-          "javaType": "boolean",
-          "optional": true,
-          "defaultValue": true
-        },
-        {
-          "name": "useSun",
-          "type": "System.Boolean",
-          "javaType": "boolean",
-          "optional": true,
-          "defaultValue": true
-        },
-        {
-          "name": "noCorrectionInMoolatrikona",
-          "type": "System.Boolean",
-          "javaType": "boolean",
-          "optional": true,
-          "defaultValue": false
-        }
-      ]
-    },
-    {
       "name": "MoonConstellation",
       "signature": "MoonConstellation(Timetime)",
       "returnType": "VedAstro.Library.Constellation",
@@ -8850,20 +8654,6 @@
           "name": "fullName",
           "type": "System.String",
           "javaType": "String",
-          "optional": false,
-          "defaultValue": null
-        }
-      ]
-    },
-    {
-      "name": "NarayanaDasa",
-      "signature": "NarayanaDasa(Timetime)",
-      "returnType": "VedAstro.Library.Calculate\u002BNarayanaDasaResult",
-      "parameters": [
-        {
-          "name": "time",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
           "optional": false,
           "defaultValue": null
         }
@@ -9155,6 +8945,34 @@
       ]
     },
     {
+      "name": "PanchaPakshiActivityFactor",
+      "signature": "PanchaPakshiActivityFactor(BirdActivityactivity)",
+      "returnType": "System.Double",
+      "parameters": [
+        {
+          "name": "activity",
+          "type": "VedAstro.Library.BirdActivity",
+          "javaType": "BirdActivity",
+          "optional": false,
+          "defaultValue": null
+        }
+      ]
+    },
+    {
+      "name": "PanchaPakshiBirdStrength",
+      "signature": "PanchaPakshiBirdStrength(BirdNamebird)",
+      "returnType": "System.Double",
+      "parameters": [
+        {
+          "name": "bird",
+          "type": "VedAstro.Library.BirdName",
+          "javaType": "BirdName",
+          "optional": false,
+          "defaultValue": null
+        }
+      ]
+    },
+    {
       "name": "PanchaPakshiBirthBird",
       "signature": "PanchaPakshiBirthBird(TimebirthTime)",
       "returnType": "VedAstro.Library.BirdName",
@@ -9165,6 +8983,118 @@
           "javaType": "org.vedastro.Time",
           "optional": false,
           "defaultValue": null
+        }
+      ]
+    },
+    {
+      "name": "PanchaPakshiCompare",
+      "signature": "PanchaPakshiCompare(TimepersonA,TimepersonB,TimecheckTime)",
+      "returnType": "VedAstro.Library.PanchaPakshiCompareResult",
+      "parameters": [
+        {
+          "name": "personA",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "personB",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "checkTime",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        }
+      ]
+    },
+    {
+      "name": "PanchaPakshiTimeline",
+      "signature": "PanchaPakshiTimeline(TimepersonA,TimepersonB,TimestartTime,TimeendTime,doubleprecisionHours)",
+      "returnType": "System.Collections.Generic.List\u00601[[VedAstro.Library.PanchaPakshiCompareResult, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null]]",
+      "parameters": [
+        {
+          "name": "personA",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "personB",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "startTime",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "endTime",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "precisionHours",
+          "type": "System.Double",
+          "javaType": "double",
+          "optional": true,
+          "defaultValue": 1
+        }
+      ]
+    },
+    {
+      "name": "PanchaPakshiTimelineByDuration",
+      "signature": "PanchaPakshiTimelineByDuration(TimepersonA,TimepersonB,TimestartTime,doubledurationHours,doubleprecisionHours)",
+      "returnType": "System.Collections.Generic.List\u00601[[VedAstro.Library.PanchaPakshiCompareResult, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null]]",
+      "parameters": [
+        {
+          "name": "personA",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "personB",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "startTime",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "durationHours",
+          "type": "System.Double",
+          "javaType": "double",
+          "optional": true,
+          "defaultValue": 24
+        },
+        {
+          "name": "precisionHours",
+          "type": "System.Double",
+          "javaType": "double",
+          "optional": true,
+          "defaultValue": 1
         }
       ]
     },
@@ -9644,27 +9574,6 @@
         },
         {
           "name": "time",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        }
-      ]
-    },
-    {
-      "name": "PlanetDasaEffectsBasedOnIshtaKashta",
-      "signature": "PlanetDasaEffectsBasedOnIshtaKashta(PlanetNameplanetName,TimebirthTime)",
-      "returnType": "System.String",
-      "parameters": [
-        {
-          "name": "planetName",
-          "type": "VedAstro.Library.PlanetName",
-          "javaType": "PlanetName",
-          "optional": false,
-          "defaultValue": null
-        },
-        {
-          "name": "birthTime",
           "type": "VedAstro.Library.Time",
           "javaType": "org.vedastro.Time",
           "optional": false,
@@ -10772,6 +10681,41 @@
       ]
     },
     {
+      "name": "PlanetSignBoundaries",
+      "signature": "PlanetSignBoundaries(TimestartTime,TimeendTime,List\u003CPlanetName\u003Eplanets,doubleprecisionHours)",
+      "returnType": "Newtonsoft.Json.Linq.JObject",
+      "parameters": [
+        {
+          "name": "startTime",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "endTime",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "planets",
+          "type": "System.Collections.Generic.List\u00601[[VedAstro.Library.PlanetName, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null]]",
+          "javaType": "List\u003CPlanetName\u003E",
+          "optional": true,
+          "defaultValue": null
+        },
+        {
+          "name": "precisionHours",
+          "type": "System.Double",
+          "javaType": "double",
+          "optional": true,
+          "defaultValue": 24
+        }
+      ]
+    },
+    {
       "name": "PlanetSignTransit",
       "signature": "PlanetSignTransit(TimestartTime,TimeendTime,PlanetNameplanetName)",
       "returnType": "System.Collections.Generic.List\u00601[[System.Tuple\u00604[[VedAstro.Library.Time, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null],[VedAstro.Library.Time, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null],[VedAstro.Library.ZodiacName, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null],[VedAstro.Library.PlanetName, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null]], System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
@@ -10795,6 +10739,27 @@
           "type": "VedAstro.Library.PlanetName",
           "javaType": "PlanetName",
           "optional": false,
+          "defaultValue": null
+        }
+      ]
+    },
+    {
+      "name": "PlanetSignsAtTimes",
+      "signature": "PlanetSignsAtTimes(List\u003CTime\u003EcheckTimes,List\u003CPlanetName\u003Eplanets)",
+      "returnType": "Newtonsoft.Json.Linq.JObject",
+      "parameters": [
+        {
+          "name": "checkTimes",
+          "type": "System.Collections.Generic.List\u00601[[VedAstro.Library.Time, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null]]",
+          "javaType": "List\u003Corg.vedastro.Time\u003E",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "planets",
+          "type": "System.Collections.Generic.List\u00601[[VedAstro.Library.PlanetName, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null]]",
+          "javaType": "List\u003CPlanetName\u003E",
+          "optional": true,
           "defaultValue": null
         }
       ]
@@ -11416,6 +11381,27 @@
       ]
     },
     {
+      "name": "RamanGochara",
+      "signature": "RamanGochara(TimebirthTime,TimetransitTime)",
+      "returnType": "System.Collections.Generic.Dictionary\u00602[[VedAstro.Library.PlanetName, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null],[VedAstro.Library.GocharaTransit, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null]]",
+      "parameters": [
+        {
+          "name": "birthTime",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "transitTime",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        }
+      ]
+    },
+    {
       "name": "RekhaSarvashtakavargaReductions",
       "signature": "RekhaSarvashtakavargaReductions(TimebirthTime)",
       "returnType": "VedAstro.Library.SarvashtakavargaReductionResult",
@@ -11612,6 +11598,27 @@
       ]
     },
     {
+      "name": "ScoreBirthTimeByLifeEvents",
+      "signature": "ScoreBirthTimeByLifeEvents(TimecandidateBirthTime,List\u003CLifeEventInput\u003ElifeEvents)",
+      "returnType": "System.Double",
+      "parameters": [
+        {
+          "name": "candidateBirthTime",
+          "type": "VedAstro.Library.Time",
+          "javaType": "org.vedastro.Time",
+          "optional": false,
+          "defaultValue": null
+        },
+        {
+          "name": "lifeEvents",
+          "type": "System.Collections.Generic.List\u00601[[VedAstro.Library.LifeEventInput, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null]]",
+          "javaType": "List\u003CObject\u003E",
+          "optional": false,
+          "defaultValue": null
+        }
+      ]
+    },
+    {
       "name": "SearchEvents",
       "signature": "SearchEvents(TimebirthTime,TimeatTime,List\u003CEventTag\u003EeventTagList)",
       "returnType": "System.Collections.Generic.List\u00601[[VedAstro.Library.Event, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null]]",
@@ -11725,20 +11732,6 @@
           "name": "zodiacSign",
           "type": "VedAstro.Library.ZodiacSign",
           "javaType": "Object",
-          "optional": false,
-          "defaultValue": null
-        }
-      ]
-    },
-    {
-      "name": "ShoolaChakra",
-      "signature": "ShoolaChakra(Timetime)",
-      "returnType": "System.Object",
-      "parameters": [
-        {
-          "name": "time",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
           "optional": false,
           "defaultValue": null
         }
@@ -11969,55 +11962,6 @@
       ]
     },
     {
-      "name": "SpecialDasaApplicability",
-      "signature": "SpecialDasaApplicability(TimebirthTime)",
-      "returnType": "Newtonsoft.Json.Linq.JObject",
-      "parameters": [
-        {
-          "name": "birthTime",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        }
-      ]
-    },
-    {
-      "name": "SpecialDasaAtTime",
-      "signature": "SpecialDasaAtTime(TimebirthTime,TimecheckTime,DasaTypedasaSystem,intlevels)",
-      "returnType": "Newtonsoft.Json.Linq.JObject",
-      "parameters": [
-        {
-          "name": "birthTime",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        },
-        {
-          "name": "checkTime",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        },
-        {
-          "name": "dasaSystem",
-          "type": "VedAstro.Library.DasaType",
-          "javaType": "DasaType",
-          "optional": false,
-          "defaultValue": null
-        },
-        {
-          "name": "levels",
-          "type": "System.Int32",
-          "javaType": "int",
-          "optional": true,
-          "defaultValue": 3
-        }
-      ]
-    },
-    {
       "name": "SpouseDeathByJupiter",
       "signature": "SpouseDeathByJupiter(Timet)",
       "returnType": "VedAstro.Library.TransitPredictionResult",
@@ -12035,20 +11979,6 @@
       "name": "SubhaGrahasList",
       "signature": "SubhaGrahasList(Timetime)",
       "returnType": "System.Collections.Generic.List\u00601[[VedAstro.Library.PlanetName, VedAstro.Library, Version=1.2.0.0, Culture=neutral, PublicKeyToken=null]]",
-      "parameters": [
-        {
-          "name": "time",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        }
-      ]
-    },
-    {
-      "name": "SudarsanaChakra",
-      "signature": "SudarsanaChakra(Timetime)",
-      "returnType": "System.Object",
       "parameters": [
         {
           "name": "time",
@@ -12385,20 +12315,6 @@
       "name": "TimeToJulianUniversalTime",
       "signature": "TimeToJulianUniversalTime(Timetime)",
       "returnType": "System.Double",
-      "parameters": [
-        {
-          "name": "time",
-          "type": "VedAstro.Library.Time",
-          "javaType": "org.vedastro.Time",
-          "optional": false,
-          "defaultValue": null
-        }
-      ]
-    },
-    {
-      "name": "TithiAshtottariDasa",
-      "signature": "TithiAshtottariDasa(Timetime)",
-      "returnType": "System.Collections.Generic.List\u00601[[System.Object, System.Private.CoreLib, Version=8.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]",
       "parameters": [
         {
           "name": "time",
