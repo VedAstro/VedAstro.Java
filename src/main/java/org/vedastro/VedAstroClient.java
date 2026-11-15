@@ -38,14 +38,13 @@ import org.vedastro.calculate.Calculators;
 public final class VedAstroClient {
 
     /** The public calculator service. */
-    public static final String DEFAULT_BASE_URL = "https://vedastro.zaishi.net/api/Calculate";
+    private static final String API_ENDPOINT = "https://vedastro.zaishi.net/api/Calculate";
 
     /** Prints the familiar one-line banner once per JVM, matching the other SDKs. */
     private static final java.util.concurrent.atomic.AtomicBoolean BANNER_PRINTED =
             new java.util.concurrent.atomic.AtomicBoolean(false);
 
     private final String apiKey;
-    private final String baseUrl;
     private final Duration timeout;
     private final Transport transport;
     private final Ayanamsa defaultAyanamsa;
@@ -54,7 +53,6 @@ public final class VedAstroClient {
 
     private VedAstroClient(Builder builder) {
         this.apiKey = builder.apiKey == null ? "" : builder.apiKey.trim();
-        this.baseUrl = stripTrailingSlash(builder.baseUrl);
         this.timeout = builder.timeout;
         this.defaultAyanamsa = builder.defaultAyanamsa;
         // No deadline by default: see Builder#timeout. The cast disambiguates the Duration and
@@ -97,10 +95,6 @@ public final class VedAstroClient {
         return calculators;
     }
 
-    /** The configured base URL. */
-    public String baseUrl() {
-        return baseUrl;
-    }
 
     /** The default ayanamsa, or {@code null} when the server chooses. */
     public Ayanamsa defaultAyanamsa() {
@@ -160,7 +154,7 @@ public final class VedAstroClient {
         String request = Json.encode(body);
         Transport.Response response;
         try {
-            response = transport.post(baseUrl + "/" + endpoint, request);
+            response = transport.post(API_ENDPOINT + "/" + endpoint, request);
         } catch (InterruptedException interrupted) {
             // Restore the interrupt flag so callers up the stack can observe cancellation.
             Thread.currentThread().interrupt();
@@ -220,21 +214,10 @@ public final class VedAstroClient {
         return collapsed.length() <= 500 ? collapsed : collapsed.substring(0, 500) + "...";
     }
 
-    private static String stripTrailingSlash(String value) {
-        if (value == null || value.isBlank()) {
-            return DEFAULT_BASE_URL;
-        }
-        String trimmed = value.trim();
-        while (trimmed.endsWith("/")) {
-            trimmed = trimmed.substring(0, trimmed.length() - 1);
-        }
-        return trimmed;
-    }
 
     /** Collects client settings. Every field has a sensible default. */
     public static final class Builder {
         private String apiKey = "";
-        private String baseUrl = DEFAULT_BASE_URL;
         private Duration timeout;
         private Transport transport;
         private Ayanamsa defaultAyanamsa;
@@ -252,14 +235,6 @@ public final class VedAstroClient {
             return this;
         }
 
-        /** Points the client at a different Calculate service, for example a staging server. */
-        public Builder baseUrl(String baseUrl) {
-            if (baseUrl == null || baseUrl.isBlank()) {
-                throw new IllegalArgumentException("vedastro: base URL cannot be blank");
-            }
-            this.baseUrl = baseUrl;
-            return this;
-        }
 
         /**
          * Sets a deadline for the whole request, including reading the response body.

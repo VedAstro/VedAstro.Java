@@ -555,7 +555,6 @@ JARs are trivially unpacked.
 |----------------|--------|
 | `apiKey(String)` | Your key, or blank for the free tier |
 | `defaultAyanamsa(Ayanamsa)` | Ayanamsa sent with this client's requests |
-| `baseUrl(String)` | Point at a different Calculate service or a test server |
 | `transport(Transport)` | Supply your own HTTP transport, e.g. for tests or a proxy |
 | `timeout(Duration)` | Optional request deadline; **none is applied by default** (see below) |
 | `silent(boolean)` | Suppress the one-line start-up banner |

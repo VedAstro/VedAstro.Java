@@ -69,7 +69,7 @@ class VedAstroClientTest {
         client.calculate().planetRasiD1Sign(PlanetName.SUN, birth());
 
         assertEquals(1, transport.urls.size());
-        assertEquals(VedAstroClient.DEFAULT_BASE_URL + "/PlanetRasiD1Sign", transport.urls.get(0));
+        assertEquals("https://vedastro.zaishi.net/api/Calculate" + "/PlanetRasiD1Sign", transport.urls.get(0));
 
         var body = transport.lastBody();
         assertEquals("test-key", body.get("APIKey"));
@@ -295,7 +295,7 @@ class VedAstroClientTest {
                 Map.of("time", birth()));
 
         assertEquals(42.0, result);
-        assertEquals(VedAstroClient.DEFAULT_BASE_URL + "/SomethingNewOnTheServer", transport.urls.get(0));
+        assertEquals("https://vedastro.zaishi.net/api/Calculate" + "/SomethingNewOnTheServer", transport.urls.get(0));
     }
 
     @Test
@@ -308,17 +308,16 @@ class VedAstroClientTest {
     @Test
     @DisplayName("validate the client builder's arguments")
     void validatesBuilderInput() {
-        assertThrows(IllegalArgumentException.class, () -> VedAstroClient.builder().baseUrl(" "));
         assertThrows(IllegalArgumentException.class, () -> VedAstroClient.builder().timeout(null));
         assertThrows(IllegalArgumentException.class, () -> VedAstroClient.builder().transport(null));
         assertThrows(IllegalArgumentException.class, () -> VedAstroClient.builder().timeout(java.time.Duration.ZERO));
 
-        // A trailing slash is normalised so URLs never double up.
+        // The SDK owns the service address.
         var transport = new FakeTransport();
-        var client = VedAstroClient.builder().baseUrl("https://example.test/api/")
+        var client = VedAstroClient.builder()
                 .transport(transport).silent(true).build();
         client.calculate().planetRasiD1Sign(PlanetName.SUN, birth());
-        assertEquals("https://example.test/api/PlanetRasiD1Sign", transport.urls.get(0));
+        assertEquals("https://vedastro.zaishi.net/api/Calculate/PlanetRasiD1Sign", transport.urls.get(0));
     }
 
     @Test
