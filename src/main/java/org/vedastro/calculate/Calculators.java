@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The 684 VedAstro calculators, one method per API endpoint.
+ * The 677 VedAstro calculators, one method per API endpoint.
  *
  * <p>Obtain an instance from {@link org.vedastro.VedAstroClient#calculate()}. Every method
  * is synchronous and thread-safe: it blocks the calling thread until the API responds, so on a
@@ -1098,6 +1098,53 @@ public final class Calculators {
     }
 
     /**
+     * Optional arguments for {@link #astrocartography}. A null field is omitted so the
+     * server applies its own default; see each field's javadoc for that default.
+     */
+    public static final class AstrocartographyOptions {
+        /** Server default: null. */
+        public List<org.vedastro.GeoLocation> locations;
+        /** Server default: null. */
+        public List<String> planets;
+        /** Server default: "Tropical". */
+        public String zodiac;
+        /** Server default: "FAGAN_BRADLEY". */
+        public String siderealAyanamsa;
+    }
+
+    /**
+     * Birthtime angular lines and comparative scores for exact geographic points. Line geometry is equatorial and therefore independent of the displayed zodiac.
+     *
+     * @param birthTime birthTime
+     * @param options optional arguments; may be omitted entirely
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
+     * @throws InterruptedException if the calling thread is interrupted while waiting
+     */
+    public Object astrocartography(org.vedastro.Time birthTime) {
+        return astrocartography(birthTime, null);
+    }
+
+    /**
+     * Birthtime angular lines and comparative scores for exact geographic points. Line geometry is equatorial and therefore independent of the displayed zodiac.
+     *
+     * @param birthTime birthTime
+     * @param options optional arguments; null applies the server defaults
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     */
+    public Object astrocartography(org.vedastro.Time birthTime, AstrocartographyOptions options) {
+        Map<String, Object> params = new java.util.LinkedHashMap<>();
+        params.put("birthTime", birthTime);
+        if (options != null) {
+            if (options.locations != null) params.put("locations", options.locations);
+            if (options.planets != null) params.put("planets", options.planets);
+            if (options.zodiac != null) params.put("zodiac", options.zodiac);
+            if (options.siderealAyanamsa != null) params.put("siderealAyanamsa", options.siderealAyanamsa);
+        }
+        return client.call("Astrocartography", params);
+    }
+
+    /**
      * Returns the ayanamsa value for the supplied time. The method checks the cache uses a manual Raman ayanamsa calculation when Ayanamsa is set to Raman otherwise retrieves the ayanamsa from Swiss Ephemeris.
      *
      * @param time The time for which ayanamsa should be calculated.
@@ -1423,64 +1470,6 @@ public final class Calculators {
         Map<String, Object> params = new java.util.LinkedHashMap<>();
         params.put("time", time);
         return client.call("CalculateEarthquakeRiskScore", params);
-    }
-
-    /**
-     * Optional arguments for {@link #calculateShoolaDasa}. A null field is omitted so the
-     * server applies its own default; see each field's javadoc for that default.
-     */
-    public static final class CalculateShoolaDasaOptions {
-        /** Server default: 1. */
-        public Integer startingHouse;
-        /** Optional override for the result of the shared JHora strongeroppositesign table FUN_004AB810FUN_004AB890. Server default: null. */
-        public ZodiacName resolvedStartSign;
-        /** Server default: "DasaSign". */
-        public ShoolaAntardasaMode antardasaMode;
-    }
-
-    /**
-     * Builds twelve consecutive nineyear Shoola mahadasas and twelve equal consecutive antardasas per mahadasa.
-     *
-     * @param time time
-     * @param options optional arguments; may be omitted entirely
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object calculateShoolaDasa(org.vedastro.Time time) {
-        return calculateShoolaDasa(time, null);
-    }
-
-    /**
-     * Builds twelve consecutive nineyear Shoola mahadasas and twelve equal consecutive antardasas per mahadasa.
-     *
-     * @param time time
-     * @param options optional arguments; null applies the server defaults
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     */
-    public Object calculateShoolaDasa(org.vedastro.Time time, CalculateShoolaDasaOptions options) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("time", time);
-        if (options != null) {
-            if (options.startingHouse != null) params.put("startingHouse", options.startingHouse);
-            if (options.resolvedStartSign != null) params.put("resolvedStartSign", options.resolvedStartSign);
-            if (options.antardasaMode != null) params.put("antardasaMode", options.antardasaMode);
-        }
-        return client.call("CalculateShoolaDasa", params);
-    }
-
-    /**
-     * Empty sample text
-     *
-     * @param time time
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object calculateSudarsanaChakraDasa(org.vedastro.Time time) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("time", time);
-        return client.call("CalculateSudarsanaChakraDasa", params);
     }
 
     /**
@@ -2296,138 +2285,66 @@ public final class Calculators {
     }
 
     /**
-     * Optional arguments for {@link #dasaAtRange}. A null field is omitted so the
-     * server applies its own default; see each field's javadoc for that default.
-     */
-    public static final class DasaAtRangeOptions {
-        /** How many nested Dasa levels to compute default 3. Server default: 3. */
-        public Integer levels;
-        /** Sampling step across the range in hours default 100. Server default: 100. */
-        public Integer precisionHours;
-    }
-
-    /**
-     * Returns the sequence of Vimshottari Dasa periods across a time range for the given birth chart sampling the range at the given precision and nesting down to the requested number of levels. Use this to build a Dasa timeline between two dates.
-     *
-     * @param birthTime Birth time location of the person.
-     * @param startTime Start of the range to scan.
-     * @param endTime End of the range to scan.
-     * @param options optional arguments; may be omitted entirely
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object dasaAtRange(org.vedastro.Time birthTime, org.vedastro.Time startTime, org.vedastro.Time endTime) {
-        return dasaAtRange(birthTime, startTime, endTime, null);
-    }
-
-    /**
-     * Returns the sequence of Vimshottari Dasa periods across a time range for the given birth chart sampling the range at the given precision and nesting down to the requested number of levels. Use this to build a Dasa timeline between two dates.
-     *
-     * @param birthTime Birth time location of the person.
-     * @param startTime Start of the range to scan.
-     * @param endTime End of the range to scan.
-     * @param options optional arguments; null applies the server defaults
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     */
-    public Object dasaAtRange(org.vedastro.Time birthTime, org.vedastro.Time startTime, org.vedastro.Time endTime, DasaAtRangeOptions options) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("birthTime", birthTime);
-        params.put("startTime", startTime);
-        params.put("endTime", endTime);
-        if (options != null) {
-            if (options.levels != null) params.put("levels", options.levels);
-            if (options.precisionHours != null) params.put("precisionHours", options.precisionHours);
-        }
-        return client.call("DasaAtRange", params);
-    }
-
-    /**
-     * Optional arguments for {@link #dasaAtRangeString}. A null field is omitted so the
-     * server applies its own default; see each field's javadoc for that default.
-     */
-    public static final class DasaAtRangeStringOptions {
-        /** How many nested Dasa levels to compute default 3. Server default: 3. */
-        public Integer levels;
-        /** Sampling step across the range in hours default 100. Server default: 100. */
-        public Integer precisionHours;
-    }
-
-    /**
-     * Same as DasaAtRange but returns the Dasa timeline as a compact JSON string instead of a JObject. Useful for callers that want the raw serialized payload directly.
-     *
-     * @param birthTime Birth time location of the person.
-     * @param startTime Start of the range to scan.
-     * @param endTime End of the range to scan.
-     * @param options optional arguments; may be omitted entirely
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object dasaAtRangeString(org.vedastro.Time birthTime, org.vedastro.Time startTime, org.vedastro.Time endTime) {
-        return dasaAtRangeString(birthTime, startTime, endTime, null);
-    }
-
-    /**
-     * Same as DasaAtRange but returns the Dasa timeline as a compact JSON string instead of a JObject. Useful for callers that want the raw serialized payload directly.
-     *
-     * @param birthTime Birth time location of the person.
-     * @param startTime Start of the range to scan.
-     * @param endTime End of the range to scan.
-     * @param options optional arguments; null applies the server defaults
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     */
-    public Object dasaAtRangeString(org.vedastro.Time birthTime, org.vedastro.Time startTime, org.vedastro.Time endTime, DasaAtRangeStringOptions options) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("birthTime", birthTime);
-        params.put("startTime", startTime);
-        params.put("endTime", endTime);
-        if (options != null) {
-            if (options.levels != null) params.put("levels", options.levels);
-            if (options.precisionHours != null) params.put("precisionHours", options.precisionHours);
-        }
-        return client.call("DasaAtRangeString", params);
-    }
-
-    /**
      * Optional arguments for {@link #dasaAtTime}. A null field is omitted so the
      * server applies its own default; see each field's javadoc for that default.
      */
     public static final class DasaAtTimeOptions {
-        /** How many nested Dasa levels to compute default 3. Server default: 3. */
-        public Integer levels;
+        /** Server default: "Vimshottari". */
+        public DasaSystem system;
+        /** Server default: 3. */
+        public Integer depth;
+        /** Server default: null. */
+        public Object optionsValue;
     }
 
     /**
-     * Returns the Vimshottari Dasa periods operating at a specific moment for the given birth chart nested down to the requested number of levels Maha Dasa Bhukti Antaram ....
+     * Raw periods running at one moment through the requested depth. Contains no interpretation text interpretation belongs to the EventsChart layer.
      *
-     * @param birthTime Birth time location of the person.
-     * @param checkTime The moment to evaluate the running Dasa periods for.
+     * @param birthTime birthTime
+     * @param at at
      * @param options optional arguments; may be omitted entirely
      * @return the unwrapped API payload, or SVG markup for chart endpoints
      * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
      * @throws InterruptedException if the calling thread is interrupted while waiting
      */
-    public Object dasaAtTime(org.vedastro.Time birthTime, org.vedastro.Time checkTime) {
-        return dasaAtTime(birthTime, checkTime, null);
+    public Object dasaAtTime(org.vedastro.Time birthTime, org.vedastro.Time at) {
+        return dasaAtTime(birthTime, at, null);
     }
 
     /**
-     * Returns the Vimshottari Dasa periods operating at a specific moment for the given birth chart nested down to the requested number of levels Maha Dasa Bhukti Antaram ....
+     * Raw periods running at one moment through the requested depth. Contains no interpretation text interpretation belongs to the EventsChart layer.
      *
-     * @param birthTime Birth time location of the person.
-     * @param checkTime The moment to evaluate the running Dasa periods for.
+     * @param birthTime birthTime
+     * @param at at
      * @param options optional arguments; null applies the server defaults
      * @return the unwrapped API payload, or SVG markup for chart endpoints
      */
-    public Object dasaAtTime(org.vedastro.Time birthTime, org.vedastro.Time checkTime, DasaAtTimeOptions options) {
+    public Object dasaAtTime(org.vedastro.Time birthTime, org.vedastro.Time at, DasaAtTimeOptions options) {
         Map<String, Object> params = new java.util.LinkedHashMap<>();
         params.put("birthTime", birthTime);
-        params.put("checkTime", checkTime);
+        params.put("at", at);
         if (options != null) {
-            if (options.levels != null) params.put("levels", options.levels);
+            if (options.system != null) params.put("system", options.system);
+            if (options.depth != null) params.put("depth", options.depth);
+            if (options.optionsValue != null) params.put("options", options.optionsValue);
         }
         return client.call("DasaAtTime", params);
+    }
+
+    /**
+     * Calls the DasaChartReading API calculator.
+     *
+     * @param birthTime birthTime
+     * @param atDate atDate
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
+     * @throws InterruptedException if the calling thread is interrupted while waiting
+     */
+    public Object dasaChartReading(org.vedastro.Time birthTime, org.vedastro.Time atDate) {
+        Map<String, Object> params = new java.util.LinkedHashMap<>();
+        params.put("birthTime", birthTime);
+        params.put("atDate", atDate);
+        return client.call("DasaChartReading", params);
     }
 
     /**
@@ -2435,18 +2352,18 @@ public final class Calculators {
      * server applies its own default; see each field's javadoc for that default.
      */
     public static final class DasaForLifeOptions {
-        /** How many nested Dasa levels to compute default 3. Server default: 3. */
-        public Integer levels;
-        /** Sampling step across the lifetime in hours default 24. Server default: 24. */
-        public Integer precisionHours;
-        /** How many years from birth to cover default 100. Server default: 100. */
-        public Integer scanYears;
+        /** Server default: "Vimshottari". */
+        public DasaSystem system;
+        /** Server default: 3. */
+        public Integer depth;
+        /** Server default: null. */
+        public Object optionsValue;
     }
 
     /**
-     * Returns the full Vimshottari Dasa timeline for an entire life starting at birth and scanning forward the given number of years nested down to the requested number of levels. A convenience wrapper over DasaAtRange covering birth to birth scanYears.
+     * Raw periods for one systemdefined life. The span comes from the system itself Vimshottari 120 years Ashtottari 108 Sudarsana 12 so there is no range year count or precision to supply. Contains no interpretation text.
      *
-     * @param birthTime Birth time location of the person.
+     * @param birthTime birthTime
      * @param options optional arguments; may be omitted entirely
      * @return the unwrapped API payload, or SVG markup for chart endpoints
      * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
@@ -2457,9 +2374,9 @@ public final class Calculators {
     }
 
     /**
-     * Returns the full Vimshottari Dasa timeline for an entire life starting at birth and scanning forward the given number of years nested down to the requested number of levels. A convenience wrapper over DasaAtRange covering birth to birth scanYears.
+     * Raw periods for one systemdefined life. The span comes from the system itself Vimshottari 120 years Ashtottari 108 Sudarsana 12 so there is no range year count or precision to supply. Contains no interpretation text.
      *
-     * @param birthTime Birth time location of the person.
+     * @param birthTime birthTime
      * @param options optional arguments; null applies the server defaults
      * @return the unwrapped API payload, or SVG markup for chart endpoints
      */
@@ -2467,123 +2384,25 @@ public final class Calculators {
         Map<String, Object> params = new java.util.LinkedHashMap<>();
         params.put("birthTime", birthTime);
         if (options != null) {
-            if (options.levels != null) params.put("levels", options.levels);
-            if (options.precisionHours != null) params.put("precisionHours", options.precisionHours);
-            if (options.scanYears != null) params.put("scanYears", options.scanYears);
+            if (options.system != null) params.put("system", options.system);
+            if (options.depth != null) params.put("depth", options.depth);
+            if (options.optionsValue != null) params.put("options", options.optionsValue);
         }
         return client.call("DasaForLife", params);
     }
 
     /**
-     * Optional arguments for {@link #dasaForLifeString}. A null field is omitted so the
-     * server applies its own default; see each field's javadoc for that default.
-     */
-    public static final class DasaForLifeStringOptions {
-        /** How many nested Dasa levels to compute default 3. Server default: 3. */
-        public Integer levels;
-        /** Sampling step across the lifetime in hours default 24. Server default: 24. */
-        public Integer precisionHours;
-        /** How many years from birth to cover default 100. Server default: 100. */
-        public Integer scanYears;
-    }
-
-    /**
-     * Same as DasaForLife but returns the wholelife Dasa timeline as a compact JSON string instead of a JObject. Useful for callers that want the raw serialized payload directly.
+     * Which Dasa systems exist which apply to this chart and why. Discovery only no periods are calculated.
      *
-     * @param birthTime Birth time location of the person.
-     * @param options optional arguments; may be omitted entirely
+     * @param birthTime birthTime
      * @return the unwrapped API payload, or SVG markup for chart endpoints
      * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
      * @throws InterruptedException if the calling thread is interrupted while waiting
      */
-    public Object dasaForLifeString(org.vedastro.Time birthTime) {
-        return dasaForLifeString(birthTime, null);
-    }
-
-    /**
-     * Same as DasaForLife but returns the wholelife Dasa timeline as a compact JSON string instead of a JObject. Useful for callers that want the raw serialized payload directly.
-     *
-     * @param birthTime Birth time location of the person.
-     * @param options optional arguments; null applies the server defaults
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     */
-    public Object dasaForLifeString(org.vedastro.Time birthTime, DasaForLifeStringOptions options) {
+    public Object dasaSystems(org.vedastro.Time birthTime) {
         Map<String, Object> params = new java.util.LinkedHashMap<>();
         params.put("birthTime", birthTime);
-        if (options != null) {
-            if (options.levels != null) params.put("levels", options.levels);
-            if (options.precisionHours != null) params.put("precisionHours", options.precisionHours);
-            if (options.scanYears != null) params.put("scanYears", options.scanYears);
-        }
-        return client.call("DasaForLifeString", params);
-    }
-
-    /**
-     * Optional arguments for {@link #dasaForNow}. A null field is omitted so the
-     * server applies its own default; see each field's javadoc for that default.
-     */
-    public static final class DasaForNowOptions {
-        /** How many nested Dasa levels to compute default 3. Server default: 3. */
-        public Integer levels;
-    }
-
-    /**
-     * Returns the Vimshottari Dasa periods operating right now current system time at the birth location for the given birth chart nested down to the requested number of levels Maha Dasa Bhukti Antaram .... Handy for what planetary period am I in today.
-     *
-     * @param birthTime Birth time location of the person.
-     * @param options optional arguments; may be omitted entirely
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object dasaForNow(org.vedastro.Time birthTime) {
-        return dasaForNow(birthTime, null);
-    }
-
-    /**
-     * Returns the Vimshottari Dasa periods operating right now current system time at the birth location for the given birth chart nested down to the requested number of levels Maha Dasa Bhukti Antaram .... Handy for what planetary period am I in today.
-     *
-     * @param birthTime Birth time location of the person.
-     * @param options optional arguments; null applies the server defaults
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     */
-    public Object dasaForNow(org.vedastro.Time birthTime, DasaForNowOptions options) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("birthTime", birthTime);
-        if (options != null) {
-            if (options.levels != null) params.put("levels", options.levels);
-        }
-        return client.call("DasaForNow", params);
-    }
-
-    /**
-     * Returns an Ashtakavargabased strength score for a Dasa planet on a 0100 scale. The method calculates the planets Sodya Pinda normalizes it to a percentagelike scale rounds the final result. This can be used as a quick indicator of how strong a Dasa period may be from an Ashtakavarga perspective.
-     *
-     * @param dasaPlanet The Dasa planet to evaluate.
-     * @param birthTime The natives birth time.
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object dasaPeriodAshtakavargaStrength(PlanetName dasaPlanet, org.vedastro.Time birthTime) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("dasaPlanet", dasaPlanet);
-        params.put("birthTime", birthTime);
-        return client.call("DasaPeriodAshtakavargaStrength", params);
-    }
-
-    /**
-     * Returns the exact day count used for a JHora dasa year.
-     *
-     * @param yearDefinition yearDefinition
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object dasaYearLengthInDays(JHoraDasaYearDefinition yearDefinition) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("yearDefinition", yearDefinition);
-        return client.call("DasaYearLengthInDays", params);
+        return client.call("DasaSystems", params);
     }
 
     /**
@@ -3170,6 +2989,50 @@ public final class Calculators {
     }
 
     /**
+     * Optional arguments for {@link #findBirthTimeByLifeEvents}. A null field is omitted so the
+     * server applies its own default; see each field's javadoc for that default.
+     */
+    public static final class FindBirthTimeByLifeEventsOptions {
+        /** Server default: "Day". */
+        public BirthDatePrecision precision;
+        /** Server default: null. */
+        public Object optionsValue;
+    }
+
+    /**
+     * Calls the FindBirthTimeByLifeEvents API calculator.
+     *
+     * @param birthDateReference birthDateReference
+     * @param lifeEvents lifeEvents
+     * @param options optional arguments; may be omitted entirely
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
+     * @throws InterruptedException if the calling thread is interrupted while waiting
+     */
+    public Object findBirthTimeByLifeEvents(org.vedastro.Time birthDateReference, List<Object> lifeEvents) {
+        return findBirthTimeByLifeEvents(birthDateReference, lifeEvents, null);
+    }
+
+    /**
+     * Calls the FindBirthTimeByLifeEvents API calculator.
+     *
+     * @param birthDateReference birthDateReference
+     * @param lifeEvents lifeEvents
+     * @param options optional arguments; null applies the server defaults
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     */
+    public Object findBirthTimeByLifeEvents(org.vedastro.Time birthDateReference, List<Object> lifeEvents, FindBirthTimeByLifeEventsOptions options) {
+        Map<String, Object> params = new java.util.LinkedHashMap<>();
+        params.put("birthDateReference", birthDateReference);
+        params.put("lifeEvents", lifeEvents);
+        if (options != null) {
+            if (options.precision != null) params.put("precision", options.precision);
+            if (options.optionsValue != null) params.put("options", options.optionsValue);
+        }
+        return client.call("FindBirthTimeByLifeEvents", params);
+    }
+
+    /**
      * Optional arguments for {@link #findBirthTimeByMachineLearning}. A null field is omitted so the
      * server applies its own default; see each field's javadoc for that default.
      */
@@ -3514,22 +3377,6 @@ public final class Calculators {
     }
 
     /**
-     * Calculates the active Chara Dasa sign period at a given moment and when found also fills in its subperiods. The method determines the natal Lagna sign builds the Chara Dasa sign order from that Lagna calculates the duration of each Dasa sign generates the full sequence of Dasa periods finds which period contains the requested checkTime computes the subperiods for the active Dasa. This is the main entry point for Chara Dasa lookup in this section.
-     *
-     * @param birthTime The natives birth time.
-     * @param checkTime The time for which the active Chara Dasa period should be identified.
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object getCharaDasaAtTime(org.vedastro.Time birthTime, org.vedastro.Time checkTime) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("birthTime", birthTime);
-        params.put("checkTime", checkTime);
-        return client.call("GetCharaDasaAtTime", params);
-    }
-
-    /**
      * Returns the times at which a planet benters a new constellationb between two dates. For each detected constellation change the method returns the transition time the new constellation name the zodiac sign occupied at that moment.
      *
      * @param startTime Beginning of the scan range.
@@ -3545,20 +3392,6 @@ public final class Calculators {
         params.put("endTime", endTime);
         params.put("planetName", planetName);
         return client.call("GetConstellationTransitStartTime", params);
-    }
-
-    /**
-     * Returns traditional bDasa interpretation guidance for a given ascendantb. The method 1. selects the list of generally favorable planets for the ascendant 2. selects the list of generally unfavorable planets 3. retrieves a narrative description explaining how those planets behave for that Lagna 4. packages the result into an cAscendantDasaInfoc object. This helper is meant to support Dasa interpretation by giving quick signspecific guidance on which planets are broadly auspicious inauspicious or capable of producing yoga or maraka effects.
-     *
-     * @param ascendantName The ascendant sign for which Dasa guidance is required.
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object getDasaInfoForAscendant(ZodiacName ascendantName) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("ascendantName", ascendantName);
-        return client.call("GetDasaInfoForAscendant", params);
     }
 
     /**
@@ -3699,20 +3532,6 @@ public final class Calculators {
         params.put("time", time);
         params.put("divisionalChart", divisionalChart);
         return client.call("GetPlanetZodiacSignInDivisionalChart", params);
-    }
-
-    /**
-     * Empty sample text
-     *
-     * @param sign sign
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object getSignLord(ZodiacName sign) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("sign", sign);
-        return client.call("GetSignLord", params);
     }
 
     /**
@@ -5110,6 +4929,22 @@ public final class Calculators {
         Map<String, Object> params = new java.util.LinkedHashMap<>();
         params.put("time", time);
         return client.call("IsFullMoon", params);
+    }
+
+    /**
+     * Whether a transit sits in one of Ramans favourable Gochara positions for that planet. This is only the base classification Raman insists a favourable position guarantees nothing until it is qualified by the planets bindus and by Vedha so read it together with see crefGocharaTransit.Bindu and see crefGocharaTransit.VedhaPartnerOccupied.
+     *
+     * @param planet The transiting planet the seven classical planets have positions.
+     * @param houseFromMoon Inclusive sign count from the natal Moon 1 to 12.
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
+     * @throws InterruptedException if the calling thread is interrupted while waiting
+     */
+    public Object isGocharaFavourable(PlanetName planet, int houseFromMoon) {
+        Map<String, Object> params = new java.util.LinkedHashMap<>();
+        params.put("planet", planet);
+        params.put("houseFromMoon", houseFromMoon);
+        return client.call("IsGocharaFavourable", params);
     }
 
     /**
@@ -6881,34 +6716,6 @@ public final class Calculators {
     }
 
     /**
-     * Calculates Kalachakra Chart. Kalachakra chart maps Moon Nakshatra Pada into the corresponding Rasi sequence used for Kalachakra Dasa calculations. Based on Jagannatha Hora Kalachakra system. Returns Moon longitude Nakshatra Pada Kalachakra group Starting sign Direction sequence
-     *
-     * @param time Birth time.
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object kalachakraChart(org.vedastro.Time time) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("time", time);
-        return client.call("KalachakraChart", params);
-    }
-
-    /**
-     * Calculates Kalachakra Dasa. Kalachakra Dasa is a Rasi based predictive system derived from Moon Nakshatra Pada. Uses KalachakraChart Rasi sequence Sign lords Classical sign years
-     *
-     * @param time Birth chart time.
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object kalachakraDasa(org.vedastro.Time time) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("time", time);
-        return client.call("KalachakraDasa", params);
-    }
-
-    /**
      * Calculates the Karana which is half of a lunar day or Tithi. The method calculates the angular separation between the Moon and Sun converts that separation into a raw lunarday value determines the current Tithi checks whether the time is in the first or second half of the Tithi maps that position to the correct Karana.
      *
      * @param time The time for which the Karana should be calculated.
@@ -7529,54 +7336,7 @@ public final class Calculators {
     }
 
     /**
-     * Optional arguments for {@link #moolaDasa}. A null field is omitted so the
-     * server applies its own default; see each field's javadoc for that default.
-     */
-    public static final class MoolaDasaOptions {
-        /** Server default: true. */
-        public Boolean useLagna;
-        /** Server default: true. */
-        public Boolean useMoon;
-        /** Server default: true. */
-        public Boolean useSun;
-        /** Server default: false. */
-        public Boolean noCorrectionInMoolatrikona;
-    }
-
-    /**
-     * Builds JHoras Moola Dasa recovered from FUN_00410CD0 together with FUN_004AB650 FUN_004AB730 and FUN_004AD280. The strongest enabled candidate among Lagna Moon and Sun supplies the starting sign. Planets are then collected through the native kendrapanapharaapoklima sign sequence. Every planet has two complementary periods whose total is its Vimshottari allotment. Civil boundaries are exact returns of the natal sidereal Sun.
-     *
-     * @param time time
-     * @param options optional arguments; may be omitted entirely
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object moolaDasa(org.vedastro.Time time) {
-        return moolaDasa(time, null);
-    }
-
-    /**
-     * Builds JHoras Moola Dasa recovered from FUN_00410CD0 together with FUN_004AB650 FUN_004AB730 and FUN_004AD280. The strongest enabled candidate among Lagna Moon and Sun supplies the starting sign. Planets are then collected through the native kendrapanapharaapoklima sign sequence. Every planet has two complementary periods whose total is its Vimshottari allotment. Civil boundaries are exact returns of the natal sidereal Sun.
-     *
-     * @param time time
-     * @param options optional arguments; null applies the server defaults
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     */
-    public Object moolaDasa(org.vedastro.Time time, MoolaDasaOptions options) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("time", time);
-        if (options != null) {
-            if (options.useLagna != null) params.put("useLagna", options.useLagna);
-            if (options.useMoon != null) params.put("useMoon", options.useMoon);
-            if (options.useSun != null) params.put("useSun", options.useSun);
-            if (options.noCorrectionInMoolatrikona != null) params.put("noCorrectionInMoolatrikona", options.noCorrectionInMoolatrikona);
-        }
-        return client.call("MoolaDasa", params);
-    }
-
-    /**
-     * Returns the constellation occupied by a planet. The method gets the planets Nirayana longitude and maps that longitude to a constellation.
+     * Returns the Moons constellation at the supplied chart time.
      *
      * @param time The chart time.
      * @return the unwrapped API payload, or SVG markup for chart endpoints
@@ -7787,20 +7547,6 @@ public final class Calculators {
         Map<String, Object> params = new java.util.LinkedHashMap<>();
         params.put("fullName", fullName);
         return client.call("NameNumberPrediction", params);
-    }
-
-    /**
-     * Builds JHoras default D1 Narayana mahadasas recovered from FUN_00414060 and FUN_004ACC50. The second twelvesign cycle uses the native 12Y complements including zeroduration periods and civil boundaries are exact sidereal solar returns.
-     *
-     * @param time time
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object narayanaDasa(org.vedastro.Time time) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("time", time);
-        return client.call("NarayanaDasa", params);
     }
 
     /**
@@ -8118,6 +7864,34 @@ public final class Calculators {
     }
 
     /**
+     * The relative strength factor of each activity Ruling strongest Dying weakest from Table No. 5. Multiplied against see crefPanchaPakshiBirdStrength to get a persons combined vibrational strength at a moment.
+     *
+     * @param activity activity
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
+     * @throws InterruptedException if the calling thread is interrupted while waiting
+     */
+    public Object panchaPakshiActivityFactor(BirdActivity activity) {
+        Map<String, Object> params = new java.util.LinkedHashMap<>();
+        params.put("activity", activity);
+        return client.call("PanchaPakshiActivityFactor", params);
+    }
+
+    /**
+     * The natural vibrational strength of each bird from the books Comparative Strength Analysis Table No. 5. Crow is the strongest bird and Peacock the weakest. Used to decide which of two people wins when they face each other.
+     *
+     * @param bird bird
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
+     * @throws InterruptedException if the calling thread is interrupted while waiting
+     */
+    public Object panchaPakshiBirdStrength(BirdName bird) {
+        Map<String, Object> params = new java.util.LinkedHashMap<>();
+        params.put("bird", bird);
+        return client.call("PanchaPakshiBirdStrength", params);
+    }
+
+    /**
      * Returns the persons Pancha Pakshi birthbird one of the five birds Vulture Owl Crow Cock or Peacock from their birth time. The bird is assigned from the ruling Moon constellation nakshatra at birth choosing between the waxingMoon and waningMoon bird groupings. The birthbird is the foundation of all Pancha Pakshi timing predictions for that person.
      *
      * @param birthTime Birth time of the person.
@@ -8129,6 +7903,118 @@ public final class Calculators {
         Map<String, Object> params = new java.util.LinkedHashMap<>();
         params.put("birthTime", birthTime);
         return client.call("PanchaPakshiBirthBird", params);
+    }
+
+    /**
+     * Compares two people at one moment and reports who is vibrationally stronger wins. Each persons combined strength natural bird strength activity factor exactly the model the book uses in its courtship worked example Vulture 75 Ruling beats Peacock 12.5 Walking and in the boss example when the boss is at a lower vibration the former succeeds. A higher strength wins equal strengths are a tie.
+     *
+     * @param personA Birth time of the first person their stellar birthbird is fixed from this.
+     * @param personB Birth time of the second person.
+     * @param checkTime The moment to compare the two people at.
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
+     * @throws InterruptedException if the calling thread is interrupted while waiting
+     */
+    public Object panchaPakshiCompare(org.vedastro.Time personA, org.vedastro.Time personB, org.vedastro.Time checkTime) {
+        Map<String, Object> params = new java.util.LinkedHashMap<>();
+        params.put("personA", personA);
+        params.put("personB", personB);
+        params.put("checkTime", checkTime);
+        return client.call("PanchaPakshiCompare", params);
+    }
+
+    /**
+     * Optional arguments for {@link #panchaPakshiTimeline}. A null field is omitted so the
+     * server applies its own default; see each field's javadoc for that default.
+     */
+    public static final class PanchaPakshiTimelineOptions {
+        /** Step between samples in hours default 1. Values lt 0 give a single sample at paramref namestartTime. Server default: 1. */
+        public Double precisionHours;
+    }
+
+    /**
+     * Scans a time window and returns for each sample which of the two people is stronger see see crefPanchaPakshiCompare. Use it to find the hours in a dayweekmonth year when person A can get their way with person B ask for a promotion court compete and the hours to avoid. The sample step is clamped so the answer never exceeds 2000 rows.
+     *
+     * @param personA Birth time of the first person.
+     * @param personB Birth time of the second person.
+     * @param startTime First moment of the window to scan.
+     * @param endTime Last moment of the window to scan.
+     * @param options optional arguments; may be omitted entirely
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
+     * @throws InterruptedException if the calling thread is interrupted while waiting
+     */
+    public Object panchaPakshiTimeline(org.vedastro.Time personA, org.vedastro.Time personB, org.vedastro.Time startTime, org.vedastro.Time endTime) {
+        return panchaPakshiTimeline(personA, personB, startTime, endTime, null);
+    }
+
+    /**
+     * Scans a time window and returns for each sample which of the two people is stronger see see crefPanchaPakshiCompare. Use it to find the hours in a dayweekmonth year when person A can get their way with person B ask for a promotion court compete and the hours to avoid. The sample step is clamped so the answer never exceeds 2000 rows.
+     *
+     * @param personA Birth time of the first person.
+     * @param personB Birth time of the second person.
+     * @param startTime First moment of the window to scan.
+     * @param endTime Last moment of the window to scan.
+     * @param options optional arguments; null applies the server defaults
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     */
+    public Object panchaPakshiTimeline(org.vedastro.Time personA, org.vedastro.Time personB, org.vedastro.Time startTime, org.vedastro.Time endTime, PanchaPakshiTimelineOptions options) {
+        Map<String, Object> params = new java.util.LinkedHashMap<>();
+        params.put("personA", personA);
+        params.put("personB", personB);
+        params.put("startTime", startTime);
+        params.put("endTime", endTime);
+        if (options != null) {
+            if (options.precisionHours != null) params.put("precisionHours", options.precisionHours);
+        }
+        return client.call("PanchaPakshiTimeline", params);
+    }
+
+    /**
+     * Optional arguments for {@link #panchaPakshiTimelineByDuration}. A null field is omitted so the
+     * server applies its own default; see each field's javadoc for that default.
+     */
+    public static final class PanchaPakshiTimelineByDurationOptions {
+        /** Length of the window in hours 1 day 24 1 week 168 1 year 8760. Server default: 24. */
+        public Double durationHours;
+        /** Step between samples in hours default 1. Server default: 1. */
+        public Double precisionHours;
+    }
+
+    /**
+     * Convenience overload of see crefPanchaPakshiTimeline that derives the window end from a duration instead of a second time so callers only need one checktime URL. Used by the websites twoperson who wins tool.
+     *
+     * @param personA Birth time of the first person.
+     * @param personB Birth time of the second person.
+     * @param startTime First moment of the window to scan.
+     * @param options optional arguments; may be omitted entirely
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
+     * @throws InterruptedException if the calling thread is interrupted while waiting
+     */
+    public Object panchaPakshiTimelineByDuration(org.vedastro.Time personA, org.vedastro.Time personB, org.vedastro.Time startTime) {
+        return panchaPakshiTimelineByDuration(personA, personB, startTime, null);
+    }
+
+    /**
+     * Convenience overload of see crefPanchaPakshiTimeline that derives the window end from a duration instead of a second time so callers only need one checktime URL. Used by the websites twoperson who wins tool.
+     *
+     * @param personA Birth time of the first person.
+     * @param personB Birth time of the second person.
+     * @param startTime First moment of the window to scan.
+     * @param options optional arguments; null applies the server defaults
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     */
+    public Object panchaPakshiTimelineByDuration(org.vedastro.Time personA, org.vedastro.Time personB, org.vedastro.Time startTime, PanchaPakshiTimelineByDurationOptions options) {
+        Map<String, Object> params = new java.util.LinkedHashMap<>();
+        params.put("personA", personA);
+        params.put("personB", personB);
+        params.put("startTime", startTime);
+        if (options != null) {
+            if (options.durationHours != null) params.put("durationHours", options.durationHours);
+            if (options.precisionHours != null) params.put("precisionHours", options.precisionHours);
+        }
+        return client.call("PanchaPakshiTimelineByDuration", params);
     }
 
     /**
@@ -8520,22 +8406,6 @@ public final class Calculators {
         params.put("planet", planet);
         params.put("time", time);
         return client.call("PlanetConstellation", params);
-    }
-
-    /**
-     * Reference Bhava Graha Bala pg. 104 A planet with more lshta Phala is always supposed to be inclined to do good in its Dasa or Bhukti while a planet with more Kashta Phala is supposed to give rise to more evil results. In case of Venus in the Standard Horoscope the Kashta predominates over Ishta. Therefore in his Dasa or Bhukti Venus will give aJl sorts of miseries with regard to the bhavas ruled or aspected by him. As lord of the 5th house in such a circumstance Saturn is sure to cause loss of children and producing evil on this account.
-     *
-     * @param planetName planetName
-     * @param birthTime birthTime
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object planetDasaEffectsBasedOnIshtaKashta(PlanetName planetName, org.vedastro.Time birthTime) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("planetName", planetName);
-        params.put("birthTime", birthTime);
-        return client.call("PlanetDasaEffectsBasedOnIshtaKashta", params);
     }
 
     /**
@@ -9383,6 +9253,50 @@ public final class Calculators {
     }
 
     /**
+     * Optional arguments for {@link #planetSignBoundaries}. A null field is omitted so the
+     * server applies its own default; see each field's javadoc for that default.
+     */
+    public static final class PlanetSignBoundariesOptions {
+        /** Planets to track defaults to all 9. Server default: null. */
+        public List<PlanetName> planets;
+        /** Walk step used to detect changes default 24 hours. Server default: 24. */
+        public Double precisionHours;
+    }
+
+    /**
+     * Returns every moment a planet changes zodiac sign inside a date range for several planets at once. PlanetSignTransit scans its whole range on a fixed 3minute grid which makes any multiyear range far too expensive to answer that is why it is unusable for long timelines. This walks the range on a coarse precisionHours grid and then bisects each detected change so the work scales with the number of changes rather than the length of the range and the reported boundary is accurate to well within a minute. Retrograde reentries are reported as separate intervals so the sequence is complete.
+     *
+     * @param startTime Start of the range to scan.
+     * @param endTime End of the range to scan.
+     * @param options optional arguments; may be omitted entirely
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
+     * @throws InterruptedException if the calling thread is interrupted while waiting
+     */
+    public Object planetSignBoundaries(org.vedastro.Time startTime, org.vedastro.Time endTime) {
+        return planetSignBoundaries(startTime, endTime, null);
+    }
+
+    /**
+     * Returns every moment a planet changes zodiac sign inside a date range for several planets at once. PlanetSignTransit scans its whole range on a fixed 3minute grid which makes any multiyear range far too expensive to answer that is why it is unusable for long timelines. This walks the range on a coarse precisionHours grid and then bisects each detected change so the work scales with the number of changes rather than the length of the range and the reported boundary is accurate to well within a minute. Retrograde reentries are reported as separate intervals so the sequence is complete.
+     *
+     * @param startTime Start of the range to scan.
+     * @param endTime End of the range to scan.
+     * @param options optional arguments; null applies the server defaults
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     */
+    public Object planetSignBoundaries(org.vedastro.Time startTime, org.vedastro.Time endTime, PlanetSignBoundariesOptions options) {
+        Map<String, Object> params = new java.util.LinkedHashMap<>();
+        params.put("startTime", startTime);
+        params.put("endTime", endTime);
+        if (options != null) {
+            if (options.planets != null) params.put("planets", options.planets);
+            if (options.precisionHours != null) params.put("precisionHours", options.precisionHours);
+        }
+        return client.call("PlanetSignBoundaries", params);
+    }
+
+    /**
      * Calculates the periods during which a planet stays in each bzodiac signb between two times. The method 1. generates time slices across the requested range 2. tracks sign changes for the selected planet 3. records each finished sign interval as a tuple of start time end time sign name planet name.
      *
      * @param startTime Beginning of the scan range.
@@ -9398,6 +9312,44 @@ public final class Calculators {
         params.put("endTime", endTime);
         params.put("planetName", planetName);
         return client.call("PlanetSignTransit", params);
+    }
+
+    /**
+     * Optional arguments for {@link #planetSignsAtTimes}. A null field is omitted so the
+     * server applies its own default; see each field's javadoc for that default.
+     */
+    public static final class PlanetSignsAtTimesOptions {
+        /** Planets to report defaults to all 9. Server default: null. */
+        public List<PlanetName> planets;
+    }
+
+    /**
+     * Returns the zodiac sign each requested planet occupies at each of the supplied moments in one call. This is the batch form of PlanetRasiD1Sign a caller charting a timeline needs a planets sign at many dates and one request per date is both slow and ratelimit hostile. Signs follow the sidereal zodiac honouring the requests Ayanamsa setting matching PlanetSignTransit and the dasha calculations.
+     *
+     * @param checkTimes The moments to evaluate in any order.
+     * @param options optional arguments; may be omitted entirely
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
+     * @throws InterruptedException if the calling thread is interrupted while waiting
+     */
+    public Object planetSignsAtTimes(List<org.vedastro.Time> checkTimes) {
+        return planetSignsAtTimes(checkTimes, null);
+    }
+
+    /**
+     * Returns the zodiac sign each requested planet occupies at each of the supplied moments in one call. This is the batch form of PlanetRasiD1Sign a caller charting a timeline needs a planets sign at many dates and one request per date is both slow and ratelimit hostile. Signs follow the sidereal zodiac honouring the requests Ayanamsa setting matching PlanetSignTransit and the dasha calculations.
+     *
+     * @param checkTimes The moments to evaluate in any order.
+     * @param options optional arguments; null applies the server defaults
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     */
+    public Object planetSignsAtTimes(List<org.vedastro.Time> checkTimes, PlanetSignsAtTimesOptions options) {
+        Map<String, Object> params = new java.util.LinkedHashMap<>();
+        params.put("checkTimes", checkTimes);
+        if (options != null) {
+            if (options.planets != null) params.put("planets", options.planets);
+        }
+        return client.call("PlanetSignsAtTimes", params);
     }
 
     /**
@@ -9890,6 +9842,22 @@ public final class Calculators {
     }
 
     /**
+     * All seven classical planets transits at one moment each judged against the same natal chart with Ramans method the Moonrelative position and its base classification the planets own Bhinnashtakavarga bindu in the transited sign Vedha the active Kakshyas contributor and the Sarvashtakavarga total of the transited sign. Ramans stated order is birth chart then dasa then Gochara qualified by Ashtakavarga then Vedha then Kakshya unless Gochara is combined with Ashtakavarga results cannot be predicted with appreciable accuracy. This method supplies those transit pieces and leaves the weighing to the caller because Raman gives no calibrated formula for it. Rahu and Ketu are not included Ramans Ashtakavarga is defined for the seven planets and invents no contribution tables for the nodes.
+     *
+     * @param birthTime The natal chart the transit is judged against.
+     * @param transitTime The moment being judged for a match the kickoff.
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
+     * @throws InterruptedException if the calling thread is interrupted while waiting
+     */
+    public Object ramanGochara(org.vedastro.Time birthTime, org.vedastro.Time transitTime) {
+        Map<String, Object> params = new java.util.LinkedHashMap<>();
+        params.put("birthTime", birthTime);
+        params.put("transitTime", transitTime);
+        return client.call("RamanGochara", params);
+    }
+
+    /**
      * Returns the Rekha Sarvashtakavarga result after the full reduction pipeline. This is the reduced 56bindu style Sarvashtakavarga variant referenced in the source comments.
      *
      * @param birthTime The natives birth time.
@@ -10076,6 +10044,22 @@ public final class Calculators {
     }
 
     /**
+     * Calls the ScoreBirthTimeByLifeEvents API calculator.
+     *
+     * @param candidateBirthTime candidateBirthTime
+     * @param lifeEvents lifeEvents
+     * @return the unwrapped API payload, or SVG markup for chart endpoints
+     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
+     * @throws InterruptedException if the calling thread is interrupted while waiting
+     */
+    public Object scoreBirthTimeByLifeEvents(org.vedastro.Time candidateBirthTime, List<Object> lifeEvents) {
+        Map<String, Object> params = new java.util.LinkedHashMap<>();
+        params.put("candidateBirthTime", candidateBirthTime);
+        params.put("lifeEvents", lifeEvents);
+        return client.call("ScoreBirthTimeByLifeEvents", params);
+    }
+
+    /**
      * Searches for all matching events that are active at a single moment in time. This is the snapshot form of event discovery it answers what is happening right now.
      *
      * @param birthTime The natives birth time used to anchor all event calculations.
@@ -10191,20 +10175,6 @@ public final class Calculators {
         Map<String, Object> params = new java.util.LinkedHashMap<>();
         params.put("zodiacSign", zodiacSign);
         return client.call("ShodashamshaSignName", params);
-    }
-
-    /**
-     * Compatibility entry point for the Shoola rasi dasa recovered at FUN_00407920. It is unrelated to weekday travel directions.
-     *
-     * @param time time
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object shoolaChakra(org.vedastro.Time time) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("time", time);
-        return client.call("ShoolaChakra", params);
     }
 
     /**
@@ -10414,64 +10384,6 @@ public final class Calculators {
     }
 
     /**
-     * Checks which of Parasaras 9 special condition conditional Udu Dasa systems apply to a birth chart Ashtottari Shodasottari Dwadasottari Panchottari Satabdika Chaturasiti Sama Dwisaptati Sama Shastihayani and Shattrimsa Sama. Each system has a strict applicability criteria given in BPHS ch 48 e.g. Ashtottari needs Rahu in quadranttrine from the Lagna lord. Returns every applicable system with its reason plus the single winning system as per Parasaras order of precedence. Note that these special dasas supplement the universally applicable Vimshottari Dasa they do not replace it they reveal the special purpose of the birth and time the major turning points that lead to its achievement.
-     *
-     * @param birthTime Birth time location of the person.
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object specialDasaApplicability(org.vedastro.Time birthTime) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("birthTime", birthTime);
-        return client.call("SpecialDasaApplicability", params);
-    }
-
-    /**
-     * Optional arguments for {@link #specialDasaAtTime}. A null field is omitted so the
-     * server applies its own default; see each field's javadoc for that default.
-     */
-    public static final class SpecialDasaAtTimeOptions {
-        /** How many nested Dasa levels to return default 3 max 8. Server default: 3. */
-        public Integer levels;
-    }
-
-    /**
-     * Returns the planetary period lords PD1 Maha Dasa PD2 subperiod PD3 subsubperiod... operating at a specific moment under one of Parasaras special condition Udu Dasa systems Ashtottari Shodasottari Dwadasottari Panchottari Satabdika Chaturasiti Sama Dwisaptati Sama Shastihayani Shattrimsa Sama. Use SpecialDasaApplicability first to know which system fits the chart. These conditional dasas supplement Vimshottari Dasa for timing the special purpose of the birth.
-     *
-     * @param birthTime Birth time location of the person.
-     * @param checkTime The moment to evaluate the running Dasa periods for.
-     * @param dasaSystem Which special dasa system to calculate with.
-     * @param options optional arguments; may be omitted entirely
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object specialDasaAtTime(org.vedastro.Time birthTime, org.vedastro.Time checkTime, DasaType dasaSystem) {
-        return specialDasaAtTime(birthTime, checkTime, dasaSystem, null);
-    }
-
-    /**
-     * Returns the planetary period lords PD1 Maha Dasa PD2 subperiod PD3 subsubperiod... operating at a specific moment under one of Parasaras special condition Udu Dasa systems Ashtottari Shodasottari Dwadasottari Panchottari Satabdika Chaturasiti Sama Dwisaptati Sama Shastihayani Shattrimsa Sama. Use SpecialDasaApplicability first to know which system fits the chart. These conditional dasas supplement Vimshottari Dasa for timing the special purpose of the birth.
-     *
-     * @param birthTime Birth time location of the person.
-     * @param checkTime The moment to evaluate the running Dasa periods for.
-     * @param dasaSystem Which special dasa system to calculate with.
-     * @param options optional arguments; null applies the server defaults
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     */
-    public Object specialDasaAtTime(org.vedastro.Time birthTime, org.vedastro.Time checkTime, DasaType dasaSystem, SpecialDasaAtTimeOptions options) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("birthTime", birthTime);
-        params.put("checkTime", checkTime);
-        params.put("dasaSystem", dasaSystem);
-        if (options != null) {
-            if (options.levels != null) params.put("levels", options.levels);
-        }
-        return client.call("SpecialDasaAtTime", params);
-    }
-
-    /**
      * Returns the Jupiterbased Ashtakavarga transit prediction related to the spouses death timing.
      *
      * @param t t
@@ -10497,20 +10409,6 @@ public final class Calculators {
         Map<String, Object> params = new java.util.LinkedHashMap<>();
         params.put("time", time);
         return client.call("SubhaGrahasList", params);
-    }
-
-    /**
-     * Compatibility entry point for JHoras Sudarsana Chakra Dasa. FUN_004133E0 is a 12by12 oneyear rasi dasa not three rotated copies of the natal chart.
-     *
-     * @param time time
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object sudarsanaChakra(org.vedastro.Time time) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("time", time);
-        return client.call("SudarsanaChakra", params);
     }
 
     /**
@@ -10827,20 +10725,6 @@ public final class Calculators {
         Map<String, Object> params = new java.util.LinkedHashMap<>();
         params.put("time", time);
         return client.call("TimeToJulianUniversalTime", params);
-    }
-
-    /**
-     * Calculates Tithi Ashtottari Dasa. Tithi Ashtottari is an Ashtottari Dasa system whose starting point is the birth Tithi instead of Nakshatra. Cycle Sun 6 Moon 15 Mars 8 Mercury 17 Saturn 10 Jupiter 19 Venus 21 Rahu 12 Total 108 years Based on Jagannatha Hora implementation.
-     *
-     * @param time Birth chart time.
-     * @return the unwrapped API payload, or SVG markup for chart endpoints
-     * @throws org.vedastro.VedAstroException if the API reports a failure or the response is malformed
-     * @throws InterruptedException if the calling thread is interrupted while waiting
-     */
-    public Object tithiAshtottariDasa(org.vedastro.Time time) {
-        Map<String, Object> params = new java.util.LinkedHashMap<>();
-        params.put("time", time);
-        return client.call("TithiAshtottariDasa", params);
     }
 
     /**

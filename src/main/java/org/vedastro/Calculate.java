@@ -3,20 +3,23 @@ package org.vedastro;
 import java.util.List;
 import java.util.Map;
 import org.vedastro.calculate.Calculators;
+import org.vedastro.calculate.BirdActivity;
+import org.vedastro.calculate.BirdName;
+import org.vedastro.calculate.BirthDatePrecision;
+import org.vedastro.calculate.DasaSystem;
+
 // Enum types referenced by the generated calculators below. Add one here if a new endpoint
 // exposes an enum the facade does not already import.
 import org.vedastro.calculate.BirthTimeModelType;
 import org.vedastro.calculate.ChartType;
 import org.vedastro.calculate.ConstellationName;
-import org.vedastro.calculate.DasaType;
 import org.vedastro.calculate.DayOfWeek;
 import org.vedastro.calculate.EventName;
 import org.vedastro.calculate.EventTag;
 import org.vedastro.calculate.HoroscopeTag;
 import org.vedastro.calculate.HouseName;
-import org.vedastro.calculate.JHoraDasaYearDefinition;
+
 import org.vedastro.calculate.PlanetName;
-import org.vedastro.calculate.ShoolaAntardasaMode;
 import org.vedastro.calculate.TripatakiObjectGroup;
 import org.vedastro.calculate.ZodiacName;
 
@@ -450,6 +453,11 @@ public final class Calculate {
         return of().aspectReceivedByDispositor(planet, time);
     }
 
+    /** Birthtime angular lines and comparative scores for exact geographic points. Line geometry is equatorial and therefore independent of the displayed zodiac. */
+    public static Object astrocartography(org.vedastro.Time birthTime, Calculators.AstrocartographyOptions options) {
+        return of().astrocartography(birthTime, options);
+    }
+
     /** Returns the ayanamsa value for the supplied time. The method checks the cache uses a manual Raman ayanamsa calculation when Ayanamsa is set to Raman otherwise retrieves the ayanamsa from Swiss Ephemeris. */
     public static Object ayanamsaDegree(org.vedastro.Time time) {
         return of().ayanamsaDegree(time);
@@ -558,16 +566,6 @@ public final class Calculate {
     /** Calculates weighted earthquake risk score 035 scale. Weight 3 Critical max 12 points Eclipse MoonMercury exact JupiterSaturn aspect Weight 2 Strong max 14 points NewFull Moon planetary Kendras clustering Weight 1 Supporting max 9 points Sign positions nakshatras Moon perigee Based on frequency of appearance in BV Ramans 200 historical earthquake charts. Maximum possible score 35 if every indicator fires simultaneously. In practice scores above 12 are extremely rare. Risk levels Score 8 HIGH RISK critical mass of indicators Score 47 MODERATE RISK several supporting indicators Score 03 LOW RISK few or no indicators */
     public static Object calculateEarthquakeRiskScore(org.vedastro.Time time) {
         return of().calculateEarthquakeRiskScore(time);
-    }
-
-    /** Builds twelve consecutive nineyear Shoola mahadasas and twelve equal consecutive antardasas per mahadasa. */
-    public static Object calculateShoolaDasa(org.vedastro.Time time, Calculators.CalculateShoolaDasaOptions options) {
-        return of().calculateShoolaDasa(time, options);
-    }
-
-    /** Empty sample text */
-    public static Object calculateSudarsanaChakraDasa(org.vedastro.Time time) {
-        return of().calculateSudarsanaChakraDasa(time);
     }
 
     /** Empty sample text */
@@ -785,44 +783,24 @@ public final class Calculate {
         return of().d150AmsaRulers(time);
     }
 
-    /** Returns the sequence of Vimshottari Dasa periods across a time range for the given birth chart sampling the range at the given precision and nesting down to the requested number of levels. Use this to build a Dasa timeline between two dates. */
-    public static Object dasaAtRange(org.vedastro.Time birthTime, org.vedastro.Time startTime, org.vedastro.Time endTime, Calculators.DasaAtRangeOptions options) {
-        return of().dasaAtRange(birthTime, startTime, endTime, options);
+    /** Raw periods running at one moment through the requested depth. Contains no interpretation text interpretation belongs to the EventsChart layer. */
+    public static Object dasaAtTime(org.vedastro.Time birthTime, org.vedastro.Time at, Calculators.DasaAtTimeOptions options) {
+        return of().dasaAtTime(birthTime, at, options);
     }
 
-    /** Same as DasaAtRange but returns the Dasa timeline as a compact JSON string instead of a JObject. Useful for callers that want the raw serialized payload directly. */
-    public static Object dasaAtRangeString(org.vedastro.Time birthTime, org.vedastro.Time startTime, org.vedastro.Time endTime, Calculators.DasaAtRangeStringOptions options) {
-        return of().dasaAtRangeString(birthTime, startTime, endTime, options);
+    /** Calls the DasaChartReading API calculator. */
+    public static Object dasaChartReading(org.vedastro.Time birthTime, org.vedastro.Time atDate) {
+        return of().dasaChartReading(birthTime, atDate);
     }
 
-    /** Returns the Vimshottari Dasa periods operating at a specific moment for the given birth chart nested down to the requested number of levels Maha Dasa Bhukti Antaram .... */
-    public static Object dasaAtTime(org.vedastro.Time birthTime, org.vedastro.Time checkTime, Calculators.DasaAtTimeOptions options) {
-        return of().dasaAtTime(birthTime, checkTime, options);
-    }
-
-    /** Returns the full Vimshottari Dasa timeline for an entire life starting at birth and scanning forward the given number of years nested down to the requested number of levels. A convenience wrapper over DasaAtRange covering birth to birth scanYears. */
+    /** Raw periods for one systemdefined life. The span comes from the system itself Vimshottari 120 years Ashtottari 108 Sudarsana 12 so there is no range year count or precision to supply. Contains no interpretation text. */
     public static Object dasaForLife(org.vedastro.Time birthTime, Calculators.DasaForLifeOptions options) {
         return of().dasaForLife(birthTime, options);
     }
 
-    /** Same as DasaForLife but returns the wholelife Dasa timeline as a compact JSON string instead of a JObject. Useful for callers that want the raw serialized payload directly. */
-    public static Object dasaForLifeString(org.vedastro.Time birthTime, Calculators.DasaForLifeStringOptions options) {
-        return of().dasaForLifeString(birthTime, options);
-    }
-
-    /** Returns the Vimshottari Dasa periods operating right now current system time at the birth location for the given birth chart nested down to the requested number of levels Maha Dasa Bhukti Antaram .... Handy for what planetary period am I in today. */
-    public static Object dasaForNow(org.vedastro.Time birthTime, Calculators.DasaForNowOptions options) {
-        return of().dasaForNow(birthTime, options);
-    }
-
-    /** Returns an Ashtakavargabased strength score for a Dasa planet on a 0100 scale. The method calculates the planets Sodya Pinda normalizes it to a percentagelike scale rounds the final result. This can be used as a quick indicator of how strong a Dasa period may be from an Ashtakavarga perspective. */
-    public static Object dasaPeriodAshtakavargaStrength(PlanetName dasaPlanet, org.vedastro.Time birthTime) {
-        return of().dasaPeriodAshtakavargaStrength(dasaPlanet, birthTime);
-    }
-
-    /** Returns the exact day count used for a JHora dasa year. */
-    public static Object dasaYearLengthInDays(JHoraDasaYearDefinition yearDefinition) {
-        return of().dasaYearLengthInDays(yearDefinition);
+    /** Which Dasa systems exist which apply to this chart and why. Discovery only no periods are calculated. */
+    public static Object dasaSystems(org.vedastro.Time birthTime) {
+        return of().dasaSystems(birthTime);
     }
 
     /** Returns the Dashamamsha D10 sign at the specified longitude. The method resolves the ordinary zodiac sign at the longitude and then converts it into the D10 sign. */
@@ -1000,6 +978,11 @@ public final class Calculate {
         return of().findBirthTimeByAnimal(possibleBirthTime, options);
     }
 
+    /** Calls the FindBirthTimeByLifeEvents API calculator. */
+    public static Object findBirthTimeByLifeEvents(org.vedastro.Time birthDateReference, List<Object> lifeEvents, Calculators.FindBirthTimeByLifeEventsOptions options) {
+        return of().findBirthTimeByLifeEvents(birthDateReference, lifeEvents, options);
+    }
+
     /** Rectifies finds an unknown birth time using machine learning over physical and personality traits. Scans candidate time slices across the birth day and returns the TimeRange the model judges most consistent with the supplied appearance and temperament body heightshape hair lips nose complexion face shape constitution personality. Uses the RAMAN ayanamsa to match the trained rule set model and precision are configurable. */
     public static Object findBirthTimeByMachineLearning(org.vedastro.Time possibleBirthTime, String bodyHeight, String bodyShape, String hair, String lips, String nose, String complexion, String faceShape, String constitution, String personality, Calculators.FindBirthTimeByMachineLearningOptions options) {
         return of().findBirthTimeByMachineLearning(possibleBirthTime, bodyHeight, bodyShape, hair, lips, nose, complexion, faceShape, constitution, personality, options);
@@ -1060,19 +1043,9 @@ public final class Calculate {
         return of().getAvailableSourceTexts();
     }
 
-    /** Calculates the active Chara Dasa sign period at a given moment and when found also fills in its subperiods. The method determines the natal Lagna sign builds the Chara Dasa sign order from that Lagna calculates the duration of each Dasa sign generates the full sequence of Dasa periods finds which period contains the requested checkTime computes the subperiods for the active Dasa. This is the main entry point for Chara Dasa lookup in this section. */
-    public static Object getCharaDasaAtTime(org.vedastro.Time birthTime, org.vedastro.Time checkTime) {
-        return of().getCharaDasaAtTime(birthTime, checkTime);
-    }
-
     /** Returns the times at which a planet benters a new constellationb between two dates. For each detected constellation change the method returns the transition time the new constellation name the zodiac sign occupied at that moment. */
     public static Object getConstellationTransitStartTime(org.vedastro.Time startTime, org.vedastro.Time endTime, PlanetName planetName) {
         return of().getConstellationTransitStartTime(startTime, endTime, planetName);
-    }
-
-    /** Returns traditional bDasa interpretation guidance for a given ascendantb. The method 1. selects the list of generally favorable planets for the ascendant 2. selects the list of generally unfavorable planets 3. retrieves a narrative description explaining how those planets behave for that Lagna 4. packages the result into an cAscendantDasaInfoc object. This helper is meant to support Dasa interpretation by giving quick signspecific guidance on which planets are broadly auspicious inauspicious or capable of producing yoga or maraka effects. */
-    public static Object getDasaInfoForAscendant(ZodiacName ascendantName) {
-        return of().getDasaInfoForAscendant(ascendantName);
     }
 
     /** Resolves the full timing window start and end for a single specific event given a moment at which the event is believed to be active. If the event is not active at the supplied check time returns Event.Empty. */
@@ -1118,11 +1091,6 @@ public final class Calculate {
     /** Returns the complete divisional position used by JHoras Varga dignity table. Unlike see crefGetPlanetSignInDivisionalChart this preserves the degree inside the destination sign which is required for degreesensitive Moolatrikona checks. */
     public static Object getPlanetZodiacSignInDivisionalChart(PlanetName planet, org.vedastro.Time time, String divisionalChart) {
         return of().getPlanetZodiacSignInDivisionalChart(planet, time, divisionalChart);
-    }
-
-    /** Empty sample text */
-    public static Object getSignLord(ZodiacName sign) {
-        return of().getSignLord(sign);
     }
 
     /** Returns a plainEnglish keyword summary for a zodiac sign. The descriptions include traditional sign characteristics such as modality odd or even nature gender elemental quality temperament fertility ascensional type and rising style. This helper is intended to support signbased delineation especially for character and mentaldisposition interpretation. */
@@ -1578,6 +1546,11 @@ public final class Calculate {
     /** Checks whether the Moon is at the fullmoon Tithi for the supplied time. The method calculates the lunar day and returns true when the lunarday number is 15. */
     public static Object isFullMoon(org.vedastro.Time time) {
         return of().isFullMoon(time);
+    }
+
+    /** Whether a transit sits in one of Ramans favourable Gochara positions for that planet. This is only the base classification Raman insists a favourable position guarantees nothing until it is qualified by the planets bindus and by Vedha so read it together with see crefGocharaTransit.Bindu and see crefGocharaTransit.VedhaPartnerOccupied. */
+    public static Object isGocharaFavourable(PlanetName planet, int houseFromMoon) {
+        return of().isGocharaFavourable(planet, houseFromMoon);
     }
 
     /** Checks whether a given Gochara transit is obstructed by Vedha Vedhanka. The method looks up the obstruction point for the planet and transit house exits early if no Vedhanka exists finds all planets currently transiting that obstruction house removes the standard exception pairs Sun and Saturn Moon and Mercury returns true if any obstructing planet remains. This method applies the Vedha rule layer used to suppress or modify an otherwise valid Gochara result. */
@@ -2130,16 +2103,6 @@ public final class Calculate {
         return of().kalaSarpaYoga(inputTime);
     }
 
-    /** Calculates Kalachakra Chart. Kalachakra chart maps Moon Nakshatra Pada into the corresponding Rasi sequence used for Kalachakra Dasa calculations. Based on Jagannatha Hora Kalachakra system. Returns Moon longitude Nakshatra Pada Kalachakra group Starting sign Direction sequence */
-    public static Object kalachakraChart(org.vedastro.Time time) {
-        return of().kalachakraChart(time);
-    }
-
-    /** Calculates Kalachakra Dasa. Kalachakra Dasa is a Rasi based predictive system derived from Moon Nakshatra Pada. Uses KalachakraChart Rasi sequence Sign lords Classical sign years */
-    public static Object kalachakraDasa(org.vedastro.Time time) {
-        return of().kalachakraDasa(time);
-    }
-
     /** Calculates the Karana which is half of a lunar day or Tithi. The method calculates the angular separation between the Moon and Sun converts that separation into a raw lunarday value determines the current Tithi checks whether the time is in the first or second half of the Tithi maps that position to the correct Karana. */
     public static Object karana(org.vedastro.Time time) {
         return of().karana(time);
@@ -2345,12 +2308,7 @@ public final class Calculate {
         return of().mentalBalanceByJupiter(t);
     }
 
-    /** Builds JHoras Moola Dasa recovered from FUN_00410CD0 together with FUN_004AB650 FUN_004AB730 and FUN_004AD280. The strongest enabled candidate among Lagna Moon and Sun supplies the starting sign. Planets are then collected through the native kendrapanapharaapoklima sign sequence. Every planet has two complementary periods whose total is its Vimshottari allotment. Civil boundaries are exact returns of the natal sidereal Sun. */
-    public static Object moolaDasa(org.vedastro.Time time, Calculators.MoolaDasaOptions options) {
-        return of().moolaDasa(time, options);
-    }
-
-    /** Returns the constellation occupied by a planet. The method gets the planets Nirayana longitude and maps that longitude to a constellation. */
+    /** Returns the Moons constellation at the supplied chart time. */
     public static Object moonConstellation(org.vedastro.Time time) {
         return of().moonConstellation(time);
     }
@@ -2423,11 +2381,6 @@ public final class Calculate {
     /** Shows numerology prediction for given name. At first the name number is calculated based on Chaldean System then prediction is matched with translation from Mantra Sutras. */
     public static Object nameNumberPrediction(String fullName) {
         return of().nameNumberPrediction(fullName);
-    }
-
-    /** Builds JHoras default D1 Narayana mahadasas recovered from FUN_00414060 and FUN_004ACC50. The second twelvesign cycle uses the native 12Y complements including zeroduration periods and civil boundaries are exact sidereal solar returns. */
-    public static Object narayanaDasa(org.vedastro.Time time) {
-        return of().narayanaDasa(time);
     }
 
     /** Returns the Jupiterbased Ashtakavarga transit prediction related to the natives death timing. */
@@ -2535,9 +2488,34 @@ public final class Calculate {
         return of().paapaKartariPlanets(time);
     }
 
+    /** The relative strength factor of each activity Ruling strongest Dying weakest from Table No. 5. Multiplied against see crefPanchaPakshiBirdStrength to get a persons combined vibrational strength at a moment. */
+    public static Object panchaPakshiActivityFactor(BirdActivity activity) {
+        return of().panchaPakshiActivityFactor(activity);
+    }
+
+    /** The natural vibrational strength of each bird from the books Comparative Strength Analysis Table No. 5. Crow is the strongest bird and Peacock the weakest. Used to decide which of two people wins when they face each other. */
+    public static Object panchaPakshiBirdStrength(BirdName bird) {
+        return of().panchaPakshiBirdStrength(bird);
+    }
+
     /** Returns the persons Pancha Pakshi birthbird one of the five birds Vulture Owl Crow Cock or Peacock from their birth time. The bird is assigned from the ruling Moon constellation nakshatra at birth choosing between the waxingMoon and waningMoon bird groupings. The birthbird is the foundation of all Pancha Pakshi timing predictions for that person. */
     public static Object panchaPakshiBirthBird(org.vedastro.Time birthTime) {
         return of().panchaPakshiBirthBird(birthTime);
+    }
+
+    /** Compares two people at one moment and reports who is vibrationally stronger wins. Each persons combined strength natural bird strength activity factor exactly the model the book uses in its courtship worked example Vulture 75 Ruling beats Peacock 12.5 Walking and in the boss example when the boss is at a lower vibration the former succeeds. A higher strength wins equal strengths are a tie. */
+    public static Object panchaPakshiCompare(org.vedastro.Time personA, org.vedastro.Time personB, org.vedastro.Time checkTime) {
+        return of().panchaPakshiCompare(personA, personB, checkTime);
+    }
+
+    /** Scans a time window and returns for each sample which of the two people is stronger see see crefPanchaPakshiCompare. Use it to find the hours in a dayweekmonth year when person A can get their way with person B ask for a promotion court compete and the hours to avoid. The sample step is clamped so the answer never exceeds 2000 rows. */
+    public static Object panchaPakshiTimeline(org.vedastro.Time personA, org.vedastro.Time personB, org.vedastro.Time startTime, org.vedastro.Time endTime, Calculators.PanchaPakshiTimelineOptions options) {
+        return of().panchaPakshiTimeline(personA, personB, startTime, endTime, options);
+    }
+
+    /** Convenience overload of see crefPanchaPakshiTimeline that derives the window end from a duration instead of a second time so callers only need one checktime URL. Used by the websites twoperson who wins tool. */
+    public static Object panchaPakshiTimelineByDuration(org.vedastro.Time personA, org.vedastro.Time personB, org.vedastro.Time startTime, Calculators.PanchaPakshiTimelineByDurationOptions options) {
+        return of().panchaPakshiTimelineByDuration(personA, personB, startTime, options);
     }
 
     /** Calculates the Panchaka classification for a given time. The method gets the lunar day number gets the Moon constellation number gets the weekday number gets the rising sign number adds them together divides the total by 9 maps the remainder to a Panchaka name. */
@@ -2653,11 +2631,6 @@ public final class Calculate {
     /** Gets the constellation behind a planet at a given time */
     public static Object planetConstellation(PlanetName planet, org.vedastro.Time time) {
         return of().planetConstellation(planet, time);
-    }
-
-    /** Reference Bhava Graha Bala pg. 104 A planet with more lshta Phala is always supposed to be inclined to do good in its Dasa or Bhukti while a planet with more Kashta Phala is supposed to give rise to more evil results. In case of Venus in the Standard Horoscope the Kashta predominates over Ishta. Therefore in his Dasa or Bhukti Venus will give aJl sorts of miseries with regard to the bhavas ruled or aspected by him. As lord of the 5th house in such a circumstance Saturn is sure to cause loss of children and producing evil on this account. */
-    public static Object planetDasaEffectsBasedOnIshtaKashta(PlanetName planetName, org.vedastro.Time birthTime) {
-        return of().planetDasaEffectsBasedOnIshtaKashta(planetName, birthTime);
     }
 
     /** Returns the planets Dashamamsha D10 sign at the given time. The method converts the planets Rasi sign into its D10 equivalent. */
@@ -2925,9 +2898,19 @@ public final class Calculate {
         return of().planetShodashamshaD16Sign(planetName, time);
     }
 
+    /** Returns every moment a planet changes zodiac sign inside a date range for several planets at once. PlanetSignTransit scans its whole range on a fixed 3minute grid which makes any multiyear range far too expensive to answer that is why it is unusable for long timelines. This walks the range on a coarse precisionHours grid and then bisects each detected change so the work scales with the number of changes rather than the length of the range and the reported boundary is accurate to well within a minute. Retrograde reentries are reported as separate intervals so the sequence is complete. */
+    public static Object planetSignBoundaries(org.vedastro.Time startTime, org.vedastro.Time endTime, Calculators.PlanetSignBoundariesOptions options) {
+        return of().planetSignBoundaries(startTime, endTime, options);
+    }
+
     /** Calculates the periods during which a planet stays in each bzodiac signb between two times. The method 1. generates time slices across the requested range 2. tracks sign changes for the selected planet 3. records each finished sign interval as a tuple of start time end time sign name planet name. */
     public static Object planetSignTransit(org.vedastro.Time startTime, org.vedastro.Time endTime, PlanetName planetName) {
         return of().planetSignTransit(startTime, endTime, planetName);
+    }
+
+    /** Returns the zodiac sign each requested planet occupies at each of the supplied moments in one call. This is the batch form of PlanetRasiD1Sign a caller charting a timeline needs a planets sign at many dates and one request per date is both slow and ratelimit hostile. Signs follow the sidereal zodiac honouring the requests Ayanamsa setting matching PlanetSignTransit and the dasha calculations. */
+    public static Object planetSignsAtTimes(List<org.vedastro.Time> checkTimes, Calculators.PlanetSignsAtTimesOptions options) {
+        return of().planetSignsAtTimes(checkTimes, options);
     }
 
     /** Calculates the Sodya Pinda for a planets Ashtakavarga. The method returns the combined Pinda value used in a range of timing strength and longevity calculations. */
@@ -3075,6 +3058,11 @@ public final class Calculate {
         return of().rahuKala(time);
     }
 
+    /** All seven classical planets transits at one moment each judged against the same natal chart with Ramans method the Moonrelative position and its base classification the planets own Bhinnashtakavarga bindu in the transited sign Vedha the active Kakshyas contributor and the Sarvashtakavarga total of the transited sign. Ramans stated order is birth chart then dasa then Gochara qualified by Ashtakavarga then Vedha then Kakshya unless Gochara is combined with Ashtakavarga results cannot be predicted with appreciable accuracy. This method supplies those transit pieces and leaves the weighing to the caller because Raman gives no calibrated formula for it. Rahu and Ketu are not included Ramans Ashtakavarga is defined for the seven planets and invents no contribution tables for the nodes. */
+    public static Object ramanGochara(org.vedastro.Time birthTime, org.vedastro.Time transitTime) {
+        return of().ramanGochara(birthTime, transitTime);
+    }
+
     /** Returns the Rekha Sarvashtakavarga result after the full reduction pipeline. This is the reduced 56bindu style Sarvashtakavarga variant referenced in the source comments. */
     public static Object rekhaSarvashtakavargaReductions(org.vedastro.Time birthTime) {
         return of().rekhaSarvashtakavargaReductions(birthTime);
@@ -3140,6 +3128,11 @@ public final class Calculate {
         return of().sarvatobhadraChakra(time);
     }
 
+    /** Calls the ScoreBirthTimeByLifeEvents API calculator. */
+    public static Object scoreBirthTimeByLifeEvents(org.vedastro.Time candidateBirthTime, List<Object> lifeEvents) {
+        return of().scoreBirthTimeByLifeEvents(candidateBirthTime, lifeEvents);
+    }
+
     /** Searches for all matching events that are active at a single moment in time. This is the snapshot form of event discovery it answers what is happening right now. */
     public static Object searchEvents(org.vedastro.Time birthTime, org.vedastro.Time atTime, List<EventTag> eventTagList) {
         return of().searchEvents(birthTime, atTime, eventTagList);
@@ -3168,11 +3161,6 @@ public final class Calculate {
     /** Converts a zodiac sign into its Shodashamsha D16 equivalent. This is the main signconversion helper used for D16 chart calculations. */
     public static Object shodashamshaSignName(Object zodiacSign) {
         return of().shodashamshaSignName(zodiacSign);
-    }
-
-    /** Compatibility entry point for the Shoola rasi dasa recovered at FUN_00407920. It is unrelated to weekday travel directions. */
-    public static Object shoolaChakra(org.vedastro.Time time) {
-        return of().shoolaChakra(time);
     }
 
     /** Finds houses in Shubha Kartari Yoga meaning houses hemmed between benefic planets. For each house the method checks the adjacent 2nd and 12th houses classifies the planets found there and returns the house when benefics are present and malefics are absent. */
@@ -3235,16 +3223,6 @@ public final class Calculate {
         return of().southIndianChart(time, options);
     }
 
-    /** Checks which of Parasaras 9 special condition conditional Udu Dasa systems apply to a birth chart Ashtottari Shodasottari Dwadasottari Panchottari Satabdika Chaturasiti Sama Dwisaptati Sama Shastihayani and Shattrimsa Sama. Each system has a strict applicability criteria given in BPHS ch 48 e.g. Ashtottari needs Rahu in quadranttrine from the Lagna lord. Returns every applicable system with its reason plus the single winning system as per Parasaras order of precedence. Note that these special dasas supplement the universally applicable Vimshottari Dasa they do not replace it they reveal the special purpose of the birth and time the major turning points that lead to its achievement. */
-    public static Object specialDasaApplicability(org.vedastro.Time birthTime) {
-        return of().specialDasaApplicability(birthTime);
-    }
-
-    /** Returns the planetary period lords PD1 Maha Dasa PD2 subperiod PD3 subsubperiod... operating at a specific moment under one of Parasaras special condition Udu Dasa systems Ashtottari Shodasottari Dwadasottari Panchottari Satabdika Chaturasiti Sama Dwisaptati Sama Shastihayani Shattrimsa Sama. Use SpecialDasaApplicability first to know which system fits the chart. These conditional dasas supplement Vimshottari Dasa for timing the special purpose of the birth. */
-    public static Object specialDasaAtTime(org.vedastro.Time birthTime, org.vedastro.Time checkTime, DasaType dasaSystem, Calculators.SpecialDasaAtTimeOptions options) {
-        return of().specialDasaAtTime(birthTime, checkTime, dasaSystem, options);
-    }
-
     /** Returns the Jupiterbased Ashtakavarga transit prediction related to the spouses death timing. */
     public static Object spouseDeathByJupiter(org.vedastro.Time t) {
         return of().spouseDeathByJupiter(t);
@@ -3253,11 +3231,6 @@ public final class Calculate {
     /** Returns the list of Subha Grahas used for benefic strength and aspect calculations. The method always includes Jupiter Venus It conditionally adds Moon when the Moon is benefic Mercury when Mercury is not afflicted by malefics. */
     public static Object subhaGrahasList(org.vedastro.Time time) {
         return of().subhaGrahasList(time);
-    }
-
-    /** Compatibility entry point for JHoras Sudarsana Chakra Dasa. FUN_004133E0 is a 12by12 oneyear rasi dasa not three rotated copies of the natal chart. */
-    public static Object sudarsanaChakra(org.vedastro.Time time) {
-        return of().sudarsanaChakra(time);
     }
 
     /** Checks whether both the Sun and Moon are sufficiently strong and receive netbenefic aspect influence. The method requires both conditions Sun and Moon must each have positive Drik Bala. Sun and Moon must meet minimum Shadbala Pinda thresholds Sun must be at least 5 rupas or 300 shashtiamsas Moon must be at least 6 rupas or 360 shashtiamsas. */
@@ -3368,11 +3341,6 @@ public final class Calculate {
     /** Converts a cTimec value into bJulian Day in Universal Time UTb and caches the result. The method follows the same Swiss Ephemeris conversion path as cTimeToJulianEphemerisTime...c but returns cresults1c the UT component instead of ET. */
     public static Object timeToJulianUniversalTime(org.vedastro.Time time) {
         return of().timeToJulianUniversalTime(time);
-    }
-
-    /** Calculates Tithi Ashtottari Dasa. Tithi Ashtottari is an Ashtottari Dasa system whose starting point is the birth Tithi instead of Nakshatra. Cycle Sun 6 Moon 15 Mars 8 Mercury 17 Saturn 10 Jupiter 19 Venus 21 Rahu 12 Total 108 years Based on Jagannatha Hora implementation. */
-    public static Object tithiAshtottariDasa(org.vedastro.Time time) {
-        return of().tithiAshtottariDasa(time);
     }
 
     /** Returns the percentage of the current Tithi still remaining. A Tithi spans 12 degrees of forward angular separation between the Moon and Sun. Values 100 Tithi has just begun 0 Tithi has reached its end */
